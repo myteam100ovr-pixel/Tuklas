@@ -456,6 +456,54 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .operations-page > .operations-card form label:has(input[type="checkbox"]) input,
 .operations-page > .operations-card form label:has(input[type="radio"]) input { height:auto; min-height:0; padding:0; }
 
+/* Job opening cards keep links, match panels, and admin actions in shared rows. */
+.job-opportunities__list { align-items:stretch; }
+.job-opportunities__list > article.job-opening-card { height:100%; justify-content:space-between; gap:1rem; }
+.job-opening-card__intro { min-width:0; }
+.job-opening-card__intro h2 { overflow-wrap:anywhere; }
+.job-opening-card__metadata { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .55rem; }
+.job-opening-card__metadata > span:not(:first-child):not(.operations-status)::before { content:"•"; margin-right:.55rem; color:var(--muted); }
+.job-opening-card__metadata .operations-status { flex:none; margin:0; }
+.job-opening-card__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:.65rem; min-height:4.1rem; }
+.job-opening-card__link-item { display:flex; min-width:0; flex-direction:column; align-items:flex-start; justify-content:center; gap:.25rem; }
+.job-opportunities__list > article.job-opening-card .job-opening-card__links a {
+    display:inline-flex; min-height:2.25rem; align-items:center; gap:.35rem; padding:.45rem .7rem;
+    border:1px solid var(--line); border-radius:.6rem; color:var(--ink); background:var(--surface-2);
+    font-size:.76rem; font-weight:650; line-height:1.35; text-decoration:none; text-underline-offset:auto;
+}
+.job-opportunities__list > article.job-opening-card .job-opening-card__links a:hover { border-color:var(--violet); color:var(--violet); }
+.job-opening-card__link-placeholder { display:block; min-height:2.25rem; }
+.job-opening-card__source-date { display:block; min-height:.9rem; color:var(--muted); font-size:.68rem; line-height:.9rem; }
+.job-opening-card > .job-candidate-workflow { align-items:stretch; flex:1 0 auto; margin-top:auto; }
+.job-opening-card .job-candidate-workflow__matches,
+.job-opening-card .job-candidate-workflow__recommend { display:flex; min-height:100%; flex-direction:column; align-self:stretch; }
+.job-opening-card .job-candidate-workflow__matches ul { flex:1 0 auto; grid-auto-rows:minmax(min-content,1fr); }
+.job-opening-card .job-candidate-workflow__matches li { flex:1 0 auto; align-content:start; }
+.job-opening-card .job-candidate-workflow__recommend form { display:flex; flex:1 0 auto; flex-direction:column; align-items:stretch; }
+.job-opening-card .job-candidate-workflow__recommend button { margin-top:auto; }
+.job-opening-card .job-candidate-workflow__decisions { align-items:stretch; }
+.job-opening-card .job-candidate-workflow__decisions form { align-items:stretch; }
+.job-opening-card .job-candidate-workflow__decisions form > button { margin-top:auto; }
+.job-opening-card__actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--line); }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions details { min-width:0; margin:0; padding:0; border:0; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions summary {
+    display:flex; width:100%; min-height:2.5rem; align-items:center; gap:.55rem; padding:.55rem .75rem;
+    border:1px solid var(--line); border-radius:.65rem; color:var(--ink); background:var(--surface-2);
+    font-size:.8rem; font-weight:650; line-height:1.35; list-style:none; cursor:pointer;
+}
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions summary::-webkit-details-marker { display:none; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions summary::before { content:"+"; color:var(--violet); font-size:1.1rem; line-height:1; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions details[open] > summary::before { content:"−"; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions summary:hover { border-color:var(--violet); }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions summary:focus-visible { outline:2px solid var(--violet); outline-offset:2px; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions details > p { margin:.75rem 0; }
+.job-opportunities__list > article.job-opening-card > .job-opening-card__actions details > form { margin-top:.75rem; }
+@media(max-width:650px) {
+    .job-opening-card__actions { grid-template-columns:minmax(0,1fr); }
+    .job-opening-card__links { gap:.4rem; }
+    .job-opportunities__list > article.job-opening-card .job-opening-card__links a { min-height:2.75rem; }
+}
+
 @container operations-page (max-width: 48rem) {
     .operations-page > .operations-card form[data-training-schedule-form] { grid-template-columns:minmax(0,1fr); }
     .operations-page > .operations-card form[data-training-schedule-form] > .session-form__wide,

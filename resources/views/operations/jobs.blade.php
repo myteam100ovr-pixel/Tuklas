@@ -1,4 +1,17 @@
 <x-app-layout>
+    @php
+        $formatJobName = static function (?string $name): string {
+            $name = trim($name ?? '');
+
+            if ($name === '' || ! preg_match('/[\p{Lu}\p{Ll}]/u', $name) || (preg_match('/\p{Lu}/u', $name) && preg_match('/\p{Ll}/u', $name))) {
+                return $name;
+            }
+
+            $titleCaseName = mb_convert_case(mb_strtolower($name, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+
+            return preg_replace_callback('/(?<=\s)(And|Or|The|Of|For|To|In|On|At|By)(?=\s)/u', static fn (array $matches): string => mb_strtolower($matches[1], 'UTF-8'), $titleCaseName) ?? $titleCaseName;
+        };
+    @endphp
     <div class="trainer-courses suite-page operations-page job-opportunities" data-live-jobs-url="{{ route('opportunities.index', request()->only('q', 'page')) }}" data-hire-csrf="{{ csrf_token() }}">
         <x-workspace-heading eyebrow="PESO · WORK" title="Job opportunities" description="Browse current openings checked by PESO staff." />
         <aside class="suite-note"><strong>Want more current openings?</strong> Search the official DOLE PhilJobNet vacancy portal. Openings shown below have been checked by PESO staff.<br><a href="https://philjobnet.gov.ph/job-vacancies/" target="_blank" rel="noopener noreferrer">Browse live PhilJobNet vacancies ↗</a></aside>
@@ -21,12 +34,23 @@
         @endif
         <section class="job-opportunities__list" aria-label="Job opportunities">
         @forelse ($jobs as $job)
-            <article class="operations-card" data-job-id="{{ $job->id }}" data-hire-url="{{ $canManage ? route('admin.opportunities.hire', $job) : '' }}" data-not-selected-url="{{ $canManage ? route('admin.opportunities.not-selected', $job) : '' }}"><h2>{{ $job->title }} @if ($job->recommended_for_me ?? false)<small class="operations-status">Recommended by PESO</small>@endif @unless ($canManage)<small class="operations-status" data-my-hired @if (! $job->recommendedUsers->contains(fn ($member) => $member->pivot->hired_at !== null)) hidden @endif>Hired · recorded by PESO</small>@endunless</h2><p>{{ $job->employer_name ?: $job->employer?->name }} @if ($job->location) · {{ $job->location }} @endif @if ($job->compensation) · {{ $job->compensation }} @endif <span class="operations-status">{{ ucfirst($job->status) }}</span></p><p>{{ $job->description }}</p>
-                @if ($job->requirements)<p><strong>Requirements:</strong> {{ $job->requirements }}</p>@endif
+            <article class="operations-card job-opening-card" data-job-id="{{ $job->id }}" data-hire-url="{{ $canManage ? route('admin.opportunities.hire', $job) : '' }}" data-not-selected-url="{{ $canManage ? route('admin.opportunities.not-selected', $job) : '' }}">
+                <div class="job-opening-card__intro">
+                    <h2>{{ $formatJobName($job->title) }} @if ($job->recommended_for_me ?? false)<small class="operations-status">Recommended by PESO</small>@endif @unless ($canManage)<small class="operations-status" data-my-hired @if (! $job->recommendedUsers->contains(fn ($member) => $member->pivot->hired_at !== null)) hidden @endif>Hired · recorded by PESO</small>@endunless</h2>
+                    <p class="job-opening-card__metadata">
+                        <span>{{ $formatJobName($job->employer_name ?: $job->employer?->name) ?: 'Employer not listed' }}</span>
+                        <span>{{ $job->location ?: 'Location unspecified' }}</span>
+                        <span>{{ $job->compensation !== null && trim($job->compensation) !== '' ? $job->compensation : 'Salary unspecified' }}</span>
+                        <span class="operations-status">{{ \Illuminate\Support\Str::headline($job->status) }}</span>
+                    </p>
+                    <p>{{ $job->description }}</p>
+                    @if ($job->requirements)<p><strong>Requirements:</strong> {{ $job->requirements }}</p>@endif
+                    @if ($job->closes_at)<p>Closes {{ $job->closes_at->format('M j, Y') }}</p>@endif
+                </div>
                 @if (auth()->user()->hasRole(\App\Enums\Role::Youth))
                     @php($myJobApplication = $job->applications->first())
                     @if ($myJobApplication)
-                        <p class="job-application-status" data-my-job-application role="status">Application {{ $myJobApplication->status === 'reviewing' ? 'Under review' : ucfirst(str_replace('_', ' ', $myJobApplication->status)) }}@if ($myJobApplication->decision_reason)<br><strong>PESO feedback:</strong> {{ $myJobApplication->decision_reason }}@endif</p>
+                        <p class="job-application-status" data-my-job-application role="status">Application {{ $myJobApplication->status === 'reviewing' ? 'Under review' : \Illuminate\Support\Str::headline($myJobApplication->status) }}@if ($myJobApplication->decision_reason)<br><strong>PESO feedback:</strong> {{ $myJobApplication->decision_reason }}@endif</p>
                     @elseif ($job->status === 'published' && ($job->closes_at === null || $job->closes_at->gte(today())) && ($job->is_demo || $job->employer_verified || $job->employer?->is_verified))
                         <details class="job-application">
                             <summary>Apply for this job</summary>
@@ -44,9 +68,24 @@
                         </details>
                     @endif
                 @endif
-                @if ($job->closes_at)<p>Closes {{ $job->closes_at->format('M j, Y') }}</p>@endif
-                @if ($job->source_url)<p><a href="{{ $job->source_url }}" target="_blank" rel="noopener noreferrer">Source listing ↗</a> @if ($job->source_checked_at)<span>· Checked {{ $job->source_checked_at->format('M j, Y') }}</span>@endif</p>@endif
-                @if ($job->application_url)<a href="{{ $job->application_url }}" target="_blank" rel="noopener noreferrer">{{ $job->application_url === $job->source_url ? 'View opening and application details ↗' : 'Apply with employer ↗' }}</a>@endif
+                <div class="job-opening-card__links" role="group" aria-label="Job links">
+                    <div class="job-opening-card__link-item">
+                        @if ($job->source_url)
+                            <a href="{{ $job->source_url }}" target="_blank" rel="noopener noreferrer">Source listing <span aria-hidden="true">↗</span></a>
+                        @else
+                            <span class="job-opening-card__link-placeholder" aria-hidden="true"></span>
+                        @endif
+                        <span class="job-opening-card__source-date">{{ $job->source_url && $job->source_checked_at ? 'Checked '.$job->source_checked_at->format('M j, Y') : '' }}</span>
+                    </div>
+                    <div class="job-opening-card__link-item">
+                        @if ($job->application_url)
+                            <a href="{{ $job->application_url }}" target="_blank" rel="noopener noreferrer">{{ $job->application_url === $job->source_url ? 'View opening and application details' : 'Apply with employer' }} <span aria-hidden="true">↗</span></a>
+                        @else
+                            <span class="job-opening-card__link-placeholder" aria-hidden="true"></span>
+                        @endif
+                        <span class="job-opening-card__source-date" aria-hidden="true"></span>
+                    </div>
+                </div>
                 @if ($canManage)
                     <section class="job-candidate-workflow" aria-label="Career seeker hiring workflow">
                         <div class="job-candidate-workflow__matches" data-hiring-list>
@@ -99,14 +138,15 @@
                             @endif
                         </div>
                     </section>
+                    <div class="job-opening-card__actions">
                     <details><summary>Edit opening</summary><form method="POST" action="{{ route('admin.opportunities.update', $job) }}">@csrf @method('PUT')
-                    <label>Employer or organization <input name="employer_name" required maxlength="255" value="{{ $job->employer_name ?: $job->employer?->name }}"></label>
+                    <label>Employer or organization <input name="employer_name" required maxlength="255" value="{{ $formatJobName($job->employer_name ?: $job->employer?->name) }}"></label>
                     <label><input type="checkbox" name="employer_verified" value="1" @checked($job->employer_verified || $job->employer?->is_verified)> I checked that this employer and opening are current</label>
-                    <label>{{ __('Title') }} <input name="title" required value="{{ $job->title }}"></label><label>Pay / compensation <input name="compensation" maxlength="100" value="{{ $job->compensation }}"></label><label>Location <input name="location" value="{{ $job->location }}"></label>
+                    <label>{{ __('Title') }} <input name="title" required value="{{ $formatJobName($job->title) }}"></label><label>Pay / compensation <input name="compensation" maxlength="100" value="{{ $job->compensation }}"></label><label>Location <input name="location" value="{{ $job->location }}"></label>
                     <label>{{ __('Description') }} <textarea name="description" required>{{ $job->description }}</textarea></label><label>Requirements <textarea name="requirements">{{ $job->requirements }}</textarea></label>
                     <label>Application URL <input name="application_url" type="url" value="{{ $job->application_url }}"></label><label>Closing date <x-ui.date-picker name="closes_at" :value="$job->closes_at?->toDateString()" /></label>
                     <label>Source URL <input name="source_url" type="url" value="{{ $job->source_url }}"></label><label>Source checked date <x-ui.date-picker name="source_checked_at" :value="$job->source_checked_at?->toDateString()" /></label>
-                    <label>{{ __('Status') }} <select name="status">@foreach (['draft', 'published', 'closed'] as $status)<option value="{{ $status }}" @selected($job->status === $status)>{{ ucfirst($status) }}</option>@endforeach</select></label><button type="submit">{{ __('Update') }}</button>
+                    <label>{{ __('Status') }} <select name="status">@foreach (['draft', 'published', 'closed'] as $status)<option value="{{ $status }}" @selected($job->status === $status)>{{ \Illuminate\Support\Str::headline($status) }}</option>@endforeach</select></label><button type="submit">{{ __('Update') }}</button>
                 </form></details>
                     <details><summary>Delete opening</summary>
                         <p>Openings with applications or career seeker matches can’t be deleted. Close those openings to preserve their records.</p>
@@ -116,6 +156,7 @@
                             <button type="submit">{{ __('Confirm delete') }}</button>
                         </form>
                     </details>
+                    </div>
                 @endif
             </article>
         @empty <p class="operations-empty">{{ request()->filled('q') ? 'No jobs match your search.' : 'No published opportunities yet.' }}</p> @endforelse
