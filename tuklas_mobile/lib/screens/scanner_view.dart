@@ -6,11 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../theme.dart';
 import '../ui.dart';
+
+const scannerPendingExternalActionKey =
+    'tuklas.pending_scanner_external_action';
 
 class ScannerView extends StatefulWidget {
   const ScannerView({super.key, required this.onScanComplete, this.onOpenLink});
@@ -27,6 +31,7 @@ class _ScannerViewState extends State<ScannerView> {
   final TextEditingController _goalController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   final List<PlatformFile> _selectedFiles = [];
+  List<String> _preparingFileNames = const [];
   Map<String, dynamic>? _latestDocument;
   late Future<List<dynamic>> _history;
   bool _consent = false;
@@ -61,18 +66,54 @@ class _ScannerViewState extends State<ScannerView> {
         name: file.name,
         size: existingBytes.length,
         bytes: existingBytes,
+        path: file.path,
       );
     }
 
     final stream = file.readStream;
-    if (stream == null) return null;
-    final builder = BytesBuilder(copy: false);
-    await for (final chunk in stream) {
-      builder.add(chunk);
+    if (stream != null) {
+      try {
+        final builder = BytesBuilder(copy: false);
+        await for (final chunk in stream) {
+          builder.add(chunk);
+        }
+        final bytes = builder.takeBytes();
+        if (bytes.isNotEmpty) {
+          return PlatformFile(
+            name: file.name,
+            size: bytes.length,
+            bytes: bytes,
+            path: file.path,
+          );
+        }
+      } catch (_) {
+        // Some Android document providers expose a path but an unusable stream.
+      }
     }
-    final bytes = builder.takeBytes();
-    if (bytes.isEmpty) return null;
-    return PlatformFile(name: file.name, size: bytes.length, bytes: bytes);
+
+    final path = file.path;
+    if (!kIsWeb && path != null && path.isNotEmpty) {
+      final bytes = await XFile(path).readAsBytes();
+      if (bytes.isNotEmpty) {
+        return PlatformFile(
+          name: file.name,
+          size: bytes.length,
+          bytes: bytes,
+          path: path,
+        );
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _rememberExternalAction(String? action) async {
+    final preferences = await SharedPreferences.getInstance();
+    if (action == null) {
+      await preferences.remove(scannerPendingExternalActionKey);
+    } else {
+      await preferences.setString(scannerPendingExternalActionKey, action);
+    }
   }
 
   void _revealSelectedFiles() {
@@ -95,6 +136,7 @@ class _ScannerViewState extends State<ScannerView> {
   Future<void> _pickDocument() async {
     setState(() => _error = null);
     FilePickerResult? result;
+    await _rememberExternalAction('file');
     try {
       result = await FilePicker.pickFiles(
         type: FileType.custom,
@@ -104,6 +146,7 @@ class _ScannerViewState extends State<ScannerView> {
         withReadStream: _readPickerFilesAsStream,
       );
     } catch (error) {
+      await _rememberExternalAction(null);
       if (mounted) {
         final denied = _isPermissionDenied(error);
         setState(
@@ -116,6 +159,7 @@ class _ScannerViewState extends State<ScannerView> {
       }
       return;
     }
+    await _rememberExternalAction(null);
     if (!mounted) return;
     if (result == null || result.files.isEmpty) {
       await _recordOutcome('canceled', 'File selection');
@@ -125,7 +169,10 @@ class _ScannerViewState extends State<ScannerView> {
     }
 
     final l10n = tkL10n(context);
-    setState(() => _preparingFiles = true);
+    setState(() {
+      _preparingFiles = true;
+      _preparingFileNames = result!.files.map((file) => file.name).toList();
+    });
     final preparedFiles = <PlatformFile>[];
     String? preparationError;
     for (final pickedFile in result.files) {
@@ -151,23 +198,21 @@ class _ScannerViewState extends State<ScannerView> {
     var reachedLimit = false;
     setState(() {
       _preparingFiles = false;
+      _preparingFileNames = const [];
       for (final file in preparedFiles) {
         final duplicate = _selectedFiles.any(
           (selected) =>
-              (selected.name == file.name && selected.size == file.size) ||
               (selected.bytes != null &&
-                  file.bytes != null &&
-                  listEquals(selected.bytes, file.bytes)),
+              file.bytes != null &&
+              listEquals(selected.bytes, file.bytes)),
         );
         if (duplicate) continue;
         if (_selectedFiles.length >= 5) {
           reachedLimit = true;
           continue;
         }
-        if (!duplicate) {
-          _selectedFiles.add(file);
-          addedCount++;
-        }
+        _selectedFiles.add(file);
+        addedCount++;
       }
       _error =
           preparationError ??
@@ -183,6 +228,7 @@ class _ScannerViewState extends State<ScannerView> {
 
   Future<void> _replaceDocument(int index) async {
     setState(() => _error = null);
+    await _rememberExternalAction('file');
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
@@ -191,13 +237,18 @@ class _ScannerViewState extends State<ScannerView> {
         withData: !_readPickerFilesAsStream,
         withReadStream: _readPickerFilesAsStream,
       );
+      await _rememberExternalAction(null);
       if (!mounted || result == null || result.files.isEmpty) return;
 
-      setState(() => _preparingFiles = true);
       final pickedFile = result.files.first;
+      setState(() {
+        _preparingFiles = true;
+        _preparingFileNames = [pickedFile.name];
+      });
       if (pickedFile.size > 10 * 1024 * 1024) {
         setState(() {
           _preparingFiles = false;
+          _preparingFileNames = const [];
           _error = tkL10n(context).fileOverTenMb(pickedFile.name);
         });
         return;
@@ -207,6 +258,7 @@ class _ScannerViewState extends State<ScannerView> {
       if (file == null) {
         setState(() {
           _preparingFiles = false;
+          _preparingFileNames = const [];
           _error = tkL10n(context).fileCouldNotRead(pickedFile.name);
         });
         return;
@@ -214,6 +266,7 @@ class _ScannerViewState extends State<ScannerView> {
       if (file.size > 10 * 1024 * 1024) {
         setState(() {
           _preparingFiles = false;
+          _preparingFileNames = const [];
           _error = tkL10n(context).fileOverTenMb(file.name);
         });
         return;
@@ -221,19 +274,21 @@ class _ScannerViewState extends State<ScannerView> {
       final duplicate = _selectedFiles.asMap().entries.any(
         (entry) =>
             entry.key != index &&
-            ((entry.value.name == file.name && entry.value.size == file.size) ||
-                (entry.value.bytes != null &&
-                    listEquals(entry.value.bytes, file.bytes))),
+            entry.value.bytes != null &&
+            file.bytes != null &&
+            listEquals(entry.value.bytes, file.bytes),
       );
       if (duplicate) {
         setState(() {
           _preparingFiles = false;
+          _preparingFileNames = const [];
           _error = tkL10n(context).fileAlreadyInScanList;
         });
         return;
       }
       setState(() {
         _preparingFiles = false;
+        _preparingFileNames = const [];
         if (index < _selectedFiles.length) {
           _selectedFiles[index] = file;
         }
@@ -242,9 +297,11 @@ class _ScannerViewState extends State<ScannerView> {
       _revealSelectedFiles();
       _showToast(tkL10n(context).readyToScan);
     } catch (error) {
+      await _rememberExternalAction(null);
       if (mounted) {
         setState(() {
           _preparingFiles = false;
+          _preparingFileNames = const [];
           _error = _isPermissionDenied(error)
               ? tkL10n(context).fileAccessDenied
               : tkL10n(context).couldNotOpenFiles;
@@ -255,12 +312,20 @@ class _ScannerViewState extends State<ScannerView> {
 
   Future<void> _useCapturedPhoto(XFile photo, {int? replaceIndex}) async {
     try {
-      if (mounted) setState(() => _preparingFiles = true);
+      if (mounted) {
+        setState(() {
+          _preparingFiles = true;
+          _preparingFileNames = [photo.name];
+        });
+      }
       final bytes = await photo.readAsBytes();
       if (!mounted) {
         return;
       }
-      setState(() => _preparingFiles = false);
+      setState(() {
+        _preparingFiles = false;
+        _preparingFileNames = const [];
+      });
       if (bytes.length > 10 * 1024 * 1024) {
         setState(() => _error = tkL10n(context).photoOverTenMb);
         _showToast(_error!, isError: true);
@@ -319,6 +384,7 @@ class _ScannerViewState extends State<ScannerView> {
 
   Future<void> _takeDocumentPhoto({int? replaceIndex}) async {
     setState(() => _error = null);
+    await _rememberExternalAction('camera');
     try {
       final photo = await _imagePicker.pickImage(
         source: ImageSource.camera,
@@ -345,6 +411,8 @@ class _ScannerViewState extends State<ScannerView> {
         await _recordOutcome(denied ? 'denied' : 'error', 'Camera');
         _showToast(_error!, isError: true);
       }
+    } finally {
+      await _rememberExternalAction(null);
     }
   }
 
@@ -444,6 +512,10 @@ class _ScannerViewState extends State<ScannerView> {
       return;
     }
     try {
+      final preferences = await SharedPreferences.getInstance();
+      final pendingAction = preferences.getString(
+        scannerPendingExternalActionKey,
+      );
       final lostData = await _imagePicker.retrieveLostData();
       final files =
           lostData.files ??
@@ -455,10 +527,20 @@ class _ScannerViewState extends State<ScannerView> {
       } else if (lostData.exception != null && mounted) {
         setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
         _showToast(_error!, isError: true);
+      } else if (pendingAction == 'file' && mounted) {
+        setState(() => _error = tkL10n(context).couldNotOpenFiles);
+        _showToast(_error!, isError: true);
+      } else if (pendingAction == 'camera' && mounted) {
+        setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
+        _showToast(_error!, isError: true);
       }
+      await preferences.remove(scannerPendingExternalActionKey);
     } catch (_) {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(scannerPendingExternalActionKey);
       if (mounted) {
         setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
+        _showToast(_error!, isError: true);
       }
     }
   }
@@ -779,7 +861,55 @@ class _ScannerViewState extends State<ScannerView> {
                       ],
                       if (_preparingFiles) ...[
                         const SizedBox(height: 12),
-                        const LinearProgressIndicator(minHeight: 3),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colors.surface2,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: colors.line),
+                          ),
+                          child: Row(
+                            children: [
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      tkL10n(context).pleaseWait,
+                                      style: tkText(
+                                        context,
+                                        size: 13,
+                                        weight: 600,
+                                      ),
+                                    ),
+                                    if (_preparingFileNames.isNotEmpty) ...[
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        _preparingFileNames.join(', '),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: tkText(
+                                          context,
+                                          size: 12,
+                                          color: colors.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                       if (_selectedFiles.isNotEmpty) ...[
                         const SizedBox(height: 8),

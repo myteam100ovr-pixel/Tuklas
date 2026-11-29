@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import '../theme.dart';
@@ -43,6 +44,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_restoreScannerAfterPickerRestart());
     WorkspaceRealtime.instance.revision.addListener(_onWorkspaceChanged);
     if (ApiClient.instance.user?['email_verified'] != false) {
       unawaited(WorkspaceRealtime.instance.connect());
@@ -59,6 +61,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         _loadUnreadNotifications();
       }
     });
+  }
+
+  Future<void> _restoreScannerAfterPickerRestart() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final pendingAction = preferences.getString(
+        scannerPendingExternalActionKey,
+      );
+      if (pendingAction != 'camera' && pendingAction != 'file') return;
+      if (_role != 'admin' && _role != 'youth') return;
+      if (mounted) {
+        setState(() {
+          _tab = 2;
+          _activeGroupItem = null;
+        });
+      }
+    } catch (_) {
+      // Keep the normal landing tab if local preference storage is unavailable.
+    }
   }
 
   @override
