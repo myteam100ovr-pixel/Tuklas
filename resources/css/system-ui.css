@@ -211,3 +211,169 @@ html[data-theme='light'] .auth-legal-dialog-footer, html[data-theme='light'] .au
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* One filter/search pattern for Career Seeker, TESDA, and PESO/admin workspaces. */
+.tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
+    .tesda-provider-tools, .tesda-center-filter, .ui-filter-bar, .users-directory__toolbar) {
+    min-width: 0;
+    gap: .75rem;
+    padding: clamp(.8rem, 1.5vw, 1rem);
+    border: 1px solid var(--tk-line);
+    border-radius: 14px;
+    background: var(--tk-surface);
+}
+.tk-workspace .operations-search, .tk-workspace .training-applications-filters,
+.tk-workspace .qualification-filters, .tk-workspace .tesda-provider-tools,
+.tk-workspace .tesda-center-filter, .tk-workspace .ui-filter-bar,
+.tk-workspace .users-directory__toolbar {
+    gap: .75rem;
+    padding: clamp(.8rem, 1.5vw, 1rem);
+    border: 1px solid var(--tk-line);
+    border-radius: 14px;
+    background: var(--tk-surface);
+}
+.tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
+    .tesda-provider-tools, .tesda-center-filter) :where(label) {
+    min-width: 0;
+    color: var(--tk-secondary);
+    font-size: .75rem;
+    font-weight: 650;
+}
+.tk-workspace :where(.operations-search__controls, .training-applications-filter-actions,
+    .tesda-center-filter, .tesda-provider-tools, .messages-page form[method='GET']) {
+    min-width: 0;
+}
+.tk-workspace .operations-search__controls { grid-template-columns: minmax(0, 1fr) auto auto; gap: .6rem; }
+.tk-workspace .messages-page form[method='GET'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .6rem;
+    padding: .8rem;
+    border: 1px solid var(--tk-line);
+    border-radius: 12px;
+    background: var(--tk-surface);
+}
+.tk-workspace .messages-page form[method='GET'] label { min-width: 0; }
+.tk-workspace .messages-page form[method='GET'] input[type='search'] { width: 100%; }
+.tk-workspace .operations-search__controls input,
+.tk-workspace .training-applications-filters input, .tk-workspace .training-applications-filters select,
+.tk-workspace .qualification-filters input, .tk-workspace .qualification-filters select,
+.tk-workspace .tesda-provider-tools input, .tk-workspace .tesda-center-filter select,
+.tk-workspace .messages-page form[method='GET'] input[type='search'] {
+    min-width: 0;
+    min-height: 2.55rem;
+    padding: .62rem .8rem;
+    border: 1px solid var(--tk-input-line);
+    border-radius: 10px;
+    background: var(--tk-input);
+    color: var(--tk-text);
+    font: inherit;
+    font-size: .82rem;
+}
+.tk-workspace :where(.operations-search__controls, .training-applications-filter-actions,
+    .tesda-center-filter, .messages-page form[method='GET']) :where(button, a) {
+    min-height: 2.55rem;
+    padding: .6rem .9rem;
+    border: 1px solid var(--tk-violet);
+    border-radius: 10px;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Primary actions share violet; secondary controls stay neutral; decisions keep semantic colors. */
+.tk-workspace :where(form button[type='submit'], form button:not([type]), a.btn, input[type='submit'],
+    .btn-primary, .btn-violet, .trainer-courses__primary, .workspace-primary, .tesda-course-session button,
+    .tesda-application-button:not(.is-secondary), .qualification-choice-form button,
+    .job-candidate-workflow__decisions button, .job-candidate-workflow__recommend button,
+    .job-application-card__review button, .scholarship-review-edit,
+    .operations-search__controls button, .training-applications-filter-actions button,
+    .tesda-center-filter button, .messages-page form[method='GET'] button) {
+    border-color: var(--tk-violet);
+    background: var(--tk-violet);
+    color: #fff;
+}
+.tk-workspace :where(form button[type='submit'], form button:not([type]), a.btn, input[type='submit'],
+    .btn-primary, .btn-violet, .trainer-courses__primary, .workspace-primary, .tesda-course-session button,
+    .tesda-application-button:not(.is-secondary), .qualification-choice-form button,
+    .job-candidate-workflow__decisions button, .job-candidate-workflow__recommend button,
+    .job-application-card__review button, .scholarship-review-edit,
+    .operations-search__controls button, .training-applications-filter-actions button,
+    .tesda-center-filter button, .messages-page form[method='GET'] button):hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+.tk-workspace :where(.btn-ghost, .btn-line, .secondary-button, .workspace-secondary, .operations-secondary,
+    .tesda-application-button.is-secondary, .operations-search__controls a,
+    .training-applications-filter-actions a, .tesda-center-filter > a) {
+    border-color: var(--tk-line);
+    background: var(--tk-card);
+    color: var(--tk-secondary);
+}
+.tk-workspace :where(.btn-danger, .danger-button, .scholarship-review-decline,
+    .training-application-card__decline-button,
+    form:has(input[name='_method'][value='DELETE']) button[type='submit']) {
+    border-color: #b42318;
+    background: #b42318;
+    color: #fff;
+}
+.tk-workspace :where(.scholarship-review-accept, .training-application-card__accept-form button[name='status'][value='accepted']) {
+    border-color: #197344;
+    background: #197344;
+    color: #fff;
+}
+.tk-workspace :where(.scholarship-review-accept, .training-application-card__accept-form button[name='status'][value='accepted'],
+    .btn-danger, .danger-button, .scholarship-review-decline, .training-application-card__decline-button,
+    form:has(input[name='_method'][value='DELETE']) button[type='submit']):hover:not(:disabled) { filter: brightness(1.08); }
+.tk-workspace :where(button, a, input[type='submit']):disabled { cursor: not-allowed; opacity: .58; }
+
+/* Keep the semantic colors above legacy page selectors with higher specificity. */
+.tk-workspace form button[type='submit'], .tk-workspace form button:not([type]), .tk-workspace a.btn,
+.tk-workspace input[type='submit'], .tk-workspace .btn-primary, .tk-workspace .btn-violet,
+.tk-workspace .trainer-courses__primary, .tk-workspace .workspace-primary,
+.tk-workspace .tesda-course-session button, .tk-workspace .tesda-application-button:not(.is-secondary),
+.tk-workspace .qualification-choice-form button, .tk-workspace .job-candidate-workflow__decisions button,
+.tk-workspace .job-candidate-workflow__recommend button, .tk-workspace .job-application-card__review button,
+.tk-workspace .scholarship-review-edit, .tk-workspace .operations-search__controls button,
+.tk-workspace .training-applications-filter-actions button, .tk-workspace .tesda-center-filter button,
+.tk-workspace .messages-page form[method='GET'] button {
+    border-color: var(--tk-violet);
+    background: var(--tk-violet);
+    color: #fff;
+}
+.tk-workspace .btn-ghost, .tk-workspace .btn-line, .tk-workspace .secondary-button,
+.tk-workspace .workspace-secondary, .tk-workspace button.operations-secondary,
+.tk-workspace .tesda-application-button.is-secondary, .tk-workspace .operations-search__controls a,
+.tk-workspace .training-applications-filter-actions a, .tk-workspace .tesda-center-filter > a {
+    border-color: var(--tk-line);
+    background: var(--tk-card);
+    color: var(--tk-secondary);
+}
+.tk-workspace .scholarship-review-controls__buttons .scholarship-review-accept,
+.tk-workspace .training-application-card__accept-form button[name='status'][value='accepted'] {
+    border-color: #197344;
+    background: #197344;
+    color: #fff;
+}
+.tk-workspace .scholarship-review-controls__buttons .scholarship-review-decline,
+.tk-workspace .training-application-card__footer .training-application-card__decline-button,
+.tk-workspace .btn-danger, .tk-workspace .danger-button,
+.tk-workspace form:has(input[name='_method'][value='DELETE']) button[type='submit'] {
+    border-color: #b42318;
+    background: #b42318;
+    color: #fff;
+}
+
+@media (max-width: 760px) {
+    .tk-workspace .operations-search__controls { grid-template-columns: minmax(0, 1fr) auto; }
+    .tk-workspace .operations-search__controls input { grid-column: 1 / -1; }
+    .tk-workspace .messages-page form[method='GET'] { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 520px) {
+    .tk-workspace :where(.operations-search__controls, .messages-page form[method='GET']) { grid-template-columns: minmax(0, 1fr); }
+    .tk-workspace :where(.operations-search__controls input, .messages-page form[method='GET'] input[type='search']) { grid-column: 1; }
+    .tk-workspace :where(.operations-search__controls button, .operations-search__controls a,
+        .messages-page form[method='GET'] button) { width: 100%; }
+}
