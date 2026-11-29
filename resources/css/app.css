@@ -48,7 +48,7 @@
 .role-dashboard--trainer, .role-dashboard--youth { --role-accent: #8274e8; --role-accent-soft: #f0eeff; }
 .role-dashboard__inner { width: min(100%, 1440px); margin-inline: auto; }
 .min-h-screen:has(.role-dashboard) > nav { display: none; }
-.role-dashboard__topline { display: flex; align-items: center; gap: 1rem; min-height: 3rem; margin-bottom: clamp(2rem, 5vw, 4rem); }
+.role-dashboard__topline { display: flex; align-items: center; gap: 1rem; min-height: 3rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .role-dashboard__brand { display: inline-flex; align-items: center; gap: .6rem; color: #17192a; font-family: var(--font-display); font-size: 1rem; letter-spacing: .12em; text-decoration: none; }
 .role-dashboard__brand-image { display: block; width: 2rem; height: 2rem; flex: 0 0 auto; border-radius: .5rem; background: #fff; object-fit: contain; }
 .role-dashboard__divider { width: 1px; height: 1.5rem; background: #d9dce6; }
@@ -71,12 +71,12 @@
 .role-dashboard__link span { display: grid; width: 1.65rem; height: 1.65rem; place-items: center; border-radius: 50%; background: var(--role-accent); color: #101323; transition: transform .18s ease; }
 .role-dashboard__link:hover span { transform: translateX(3px); }
 .role-dashboard__hero-mark { position: relative; z-index: 1; display: grid; width: 5.5rem; height: 5.5rem; flex: 0 0 auto; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 1.5rem; background: rgb(255 255 255 / 7%); color: var(--role-accent); font-family: var(--font-display); font-size: 2.2rem; transform: rotate(7deg); }
-.role-dashboard__section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: clamp(2.5rem, 5vw, 4rem) 0 1.1rem; }
+.role-dashboard__section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: clamp(1.75rem, 3vw, 2.5rem) 0 1rem; }
 .role-dashboard__section-heading h2 { margin: 0; color: #17192a; font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.65rem); letter-spacing: -.035em; }
 .role-dashboard__section-heading p { margin: .45rem 0 0; color: #777b89; font-size: .84rem; }
 .role-dashboard__plan-label { flex: 0 0 auto; padding: .45rem .7rem; border: 1px solid #e1e3eb; border-radius: 99px; background: #fff; color: #737786; font-size: .68rem; font-weight: 600; }
-.role-dashboard__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.role-dashboard__card { display: flex; min-height: 210px; flex-direction: column; align-items: flex-start; padding: 1.35rem; border: 1px solid #e6e8ef; border-radius: 1rem; background: rgb(255 255 255 / 88%); box-shadow: 0 12px 30px rgb(21 24 43 / 4%); }
+.role-dashboard__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: stretch; gap: 1rem; }
+.role-dashboard__card { display: flex; width: 100%; height: 100%; min-height: 210px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 1.35rem; border: 1px solid #e6e8ef; border-radius: 1rem; background: rgb(255 255 255 / 88%); box-shadow: 0 12px 30px rgb(21 24 43 / 4%); }
 .role-dashboard__card-top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .8rem; }
 .role-dashboard__card-icon { display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border-radius: .85rem; background: var(--role-accent-soft); color: var(--role-accent); font-family: var(--font-mono); font-size: .9rem; }
 .role-dashboard__card-status { color: #818593; font-size: .67rem; font-weight: 600; letter-spacing: .035em; text-transform: uppercase; }
@@ -210,13 +210,13 @@
 
 html[data-theme='dark'] {
     color-scheme: dark;
-    --system-background: #111114;
-    --system-surface: #19191e;
-    --system-card: #202026;
+    --system-background: #0e0e13;
+    --system-surface: #16161e;
+    --system-card: #181822;
     --system-text: #f4f4f6;
     --system-muted: #aaaab4;
-    --system-line: #38383f;
-    --system-field: #25252c;
+    --system-line: #262635;
+    --system-field: #181822;
 }
 
 html[data-theme='dark'] body:not(.tk-body),
@@ -275,6 +275,11 @@ html[data-theme='dark'] .shadow-lg {
 .role-dashboard {
     color: var(--system-text);
     background: var(--system-background);
+}
+.role-dashboard--trainer,
+.role-dashboard--youth {
+    --role-accent: var(--violet);
+    --role-accent-soft: color-mix(in srgb, var(--violet) 12%, var(--system-card));
 }
 
 .min-h-screen:has(.role-dashboard) { background: var(--system-background) !important; }
@@ -464,20 +469,32 @@ html[data-theme='dark'] .shadow-lg {
 .profile-insights__resource a { width: fit-content; color: var(--role-accent); font-size: .68rem; font-weight: 600; }
 
 html[data-theme='dark'] .role-dashboard__panel-heading h2,
+html[data-theme='dark'] .role-dashboard__section-heading h2,
 html[data-theme='dark'] .role-dashboard__empty-state h3,
 html[data-theme='dark'] .role-dashboard__action-copy strong,
 html[data-theme='dark'] .role-dashboard__summary-card strong,
+html[data-theme='dark'] .role-dashboard__card h3,
 html[data-theme='dark'] .role-dashboard__heading h1,
 html[data-theme='dark'] .role-dashboard__brand,
 html[data-theme='dark'] .role-dashboard__account { color: var(--system-text); }
 html[data-theme='dark'] .role-dashboard__role { color: var(--system-muted); }
+html[data-theme='dark'] .role-dashboard__section-heading p,
+html[data-theme='dark'] .role-dashboard__card p,
+html[data-theme='dark'] .role-dashboard__card-status,
+html[data-theme='dark'] .role-dashboard__plan-label { color: var(--system-muted); }
 html[data-theme='dark'] .role-dashboard__divider { background: var(--system-line); }
 html[data-theme='dark'] .role-dashboard__panel-heading,
-html[data-theme='dark'] .role-dashboard__action { border-color: var(--system-line); }
+html[data-theme='dark'] .role-dashboard__action,
+html[data-theme='dark'] .role-dashboard__card,
+html[data-theme='dark'] .role-dashboard__summary-card,
+html[data-theme='dark'] .role-dashboard__plan-label { border-color: var(--system-line); }
 html[data-theme='dark'] .role-dashboard__panel { background: var(--system-surface); }
+html[data-theme='dark'] .role-dashboard__card { background: var(--system-card); box-shadow: none; }
 html[data-theme='dark'] .role-dashboard__summary-card,
 html[data-theme='dark'] .role-dashboard__plan-label,
 html[data-theme='dark'] .role-dashboard__lower .role-dashboard__empty-state { background: var(--system-card); }
+html[data-theme='dark'] .role-dashboard__note { border-color: var(--system-line); background: color-mix(in srgb, var(--role-accent) 10%, var(--system-card)); color: var(--system-text); }
+html[data-theme='dark'] .role-dashboard__action-mark { border-color: var(--system-line); background: var(--system-surface); }
 html[data-theme='dark'] .role-dashboard__nav { background: var(--system-surface); }
 html[data-theme='dark'] .role-dashboard__nav a.is-active { background: var(--system-card); }
 html[data-theme='dark'] .document-scanner__setup,

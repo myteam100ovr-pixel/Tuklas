@@ -22,13 +22,14 @@
 }
 
 [data-theme="dark"] {
-    --bg: #111114;
-    --surface: #15141d;
-    --surface-2: #1d1c28;
+    --bg: #0e0e13;
+    --surface: #16161e;
+    --surface-2: #181822;
     --ink: #f4f3fa;
     --ink-2: #d4d2e2;
     --muted: #9b98ad;
-    --line: #2a2838;
+    --line: #262635;
+    --violet: #8b5cf6;
     --good: #5fd6a8;
     --good-bg: #123a2e;
     --warn: #f2c35b;
