@@ -2,10 +2,12 @@
     <div class="document-scanner__workspace">
         <div class="document-scanner__controls">
             <header class="scan-panel-heading"><span>01 / INPUT</span><h3>Upload documents</h3><p>Choose up to five readable documents. Tuklas summarizes each and suggests career next steps when relevant.</p></header>
-            <input class="document-scanner__input" data-document-input type="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp" aria-label="Choose documents" multiple>
+            <input class="document-scanner__input" data-document-input id="galleryInput" type="file" accept=".pdf,.doc,.docx,image/*" aria-label="Choose documents" multiple>
+            <input class="document-scanner__input" data-camera-input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="Take a document photo">
+            <input class="document-scanner__input" data-final-upload-input id="finalUploadInput" name="documents[]" type="file" multiple hidden>
             <button class="document-scanner__dropzone" data-document-choose type="button" aria-describedby="document-file-help">
                 <span class="document-scanner__upload-mark" aria-hidden="true">↑</span>
-                <span><strong>Drop documents here</strong><small>or click to browse and select multiple files</small><small id="document-file-help">PDF, DOCX, JPG, PNG or WebP · up to 10 MB each · 5 files per scan</small></span>
+                <span><strong>Drop documents here</strong><small>or click to browse and select multiple files</small><small id="document-file-help">PDF, DOC, DOCX, JPG, PNG, WebP or HEIC · up to 10 MB each · 5 files per scan</small></span>
             </button>
             <button class="document-scanner__camera" data-camera-open type="button">Use camera</button>
             <dialog class="document-scanner__camera-dialog" data-camera-dialog aria-labelledby="document-camera-title">
@@ -21,11 +23,16 @@
                 <input type="checkbox" data-document-consent>
                 <span>I agree to send the selected files to Google Gemini to scan them.</span>
             </label>
-            <button class="document-scanner__submit" data-document-submit type="button" disabled>Discover my next steps <span aria-hidden="true">↗</span></button>
+            <button class="document-scanner__submit" data-document-submit type="button" disabled>Choose your document <span aria-hidden="true">↗</span></button>
             <button class="document-scanner__cancel" data-document-cancel type="button" hidden>Cancel scan</button>
             <div class="document-scanner__progress" data-document-progress hidden>
                 <div class="document-scanner__progress-copy"><span data-progress-label>Waiting for upload</span><strong data-progress-value>0%</strong></div>
                 <div class="document-scanner__progress-track" role="progressbar" aria-label="Document processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar><span></span></div>
+            </div>
+            <div class="document-scanner__errors" data-document-errors role="alert" aria-live="assertive" @if (!$errors->has('documents') && !$errors->has('documents.*') && !$errors->has('document')) hidden @endif>
+                @foreach (array_merge($errors->get('documents'), $errors->get('documents.*'), $errors->get('document')) as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
             </div>
             <p class="document-scanner__status" data-document-status aria-live="polite"></p>
         </div>

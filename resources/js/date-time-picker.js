@@ -18,23 +18,56 @@ const dateFromValue = (value) => {
 };
 
 const timeFromValue = (value) => {
-    const match = value.match(/(?:T|^)(\d{2}):(\d{2})/);
+    const match = value.match(/(?:T|\s|^)(\d{2}):(\d{2})(?::(\d{2}))?/);
 
     return match
-        ? { hour: Number(match[1]), minute: Number(match[2]) }
-        : { hour: 9, minute: 0 };
+        ? { hour: Number(match[1]), minute: Number(match[2]), second: Number(match[3] || 0) }
+        : { hour: 9, minute: 0, second: 0 };
+};
+
+const normalizeBackendValue = (value, mode) => {
+    if (!value) return '';
+    if (mode === 'date') return value.slice(0, 10);
+
+    const timeMatch = value.match(/(?:T|\s|^)(\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!timeMatch) return '';
+
+    const time = `${timeMatch[1]}:${timeMatch[2]}:${timeMatch[3] || '00'}`;
+    if (mode === 'time') return time;
+
+    const date = value.match(/^(\d{4}-\d{2}-\d{2})/);
+    return date ? `${date[1]} ${time}` : '';
+};
+
+const parseDisplayedDate = (value) => {
+    const numericDate = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const namedDate = value.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/);
+    let month;
+    let day;
+    let year;
+
+    if (numericDate) {
+        month = Number(numericDate[1]);
+        day = Number(numericDate[2]);
+        year = Number(numericDate[3]);
+    } else if (namedDate) {
+        month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+            .findIndex((name) => name.toLowerCase() === namedDate[1].toLowerCase()) + 1;
+        day = Number(namedDate[2]);
+        year = Number(namedDate[3]);
+    } else {
+        return null;
+    }
+
+    if (month < 1) return null;
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+        ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+        : null;
 };
 
 const parseDisplayedValue = (value, mode) => {
-    const datePattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-    const dateTimePattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i;
     const timePattern = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i;
-    const makeDate = (month, day, year) => {
-        const date = new Date(year, month - 1, day);
-        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-            ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-            : null;
-    };
     const makeTime = (hourText, minuteText, periodText) => {
         let hour = Number(hourText);
         const minute = Number(minuteText);
@@ -49,27 +82,26 @@ const parseDisplayedValue = (value, mode) => {
         return match ? makeTime(match[1], match[2], match[3]) : null;
     }
     if (mode === 'datetime') {
-        const match = value.match(dateTimePattern);
+        const match = value.match(/^(.+?)\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
         if (!match) return null;
-        const date = makeDate(Number(match[1]), Number(match[2]), Number(match[3]));
-        const time = makeTime(match[4], match[5], match[6]);
+        const date = parseDisplayedDate(match[1]);
+        const time = makeTime(match[2], match[3], match[4]);
         return date && time ? `${date}T${time}` : null;
     }
 
-    const match = value.match(datePattern);
-    return match ? makeDate(Number(match[1]), Number(match[2]), Number(match[3])) : null;
+    return parseDisplayedDate(value);
 };
 
 const formattedDate = (date) => new Intl.DateTimeFormat('en-US', {
-    month: '2-digit',
-    day: '2-digit',
+    month: 'short',
+    day: 'numeric',
     year: 'numeric',
 }).format(date);
 
 const formattedTime = ({ hour, minute }) => {
     const hour12 = hour % 12 || 12;
 
-    return `${hour12}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}`;
+    return `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}`;
 };
 
 const iconMarkup = (kind) => kind === 'time'
@@ -89,15 +121,17 @@ const enhanceDateInput = (nativeInput) => {
     const required = nativeInput.required;
     const disabled = nativeInput.disabled;
     const readOnly = nativeInput.readOnly;
-    const minimum = nativeInput.getAttribute('min') || '';
-    const maximum = nativeInput.getAttribute('max') || '';
+    const minimum = normalizeBackendValue(nativeInput.getAttribute('min') || '', mode);
+    const maximum = normalizeBackendValue(nativeInput.getAttribute('max') || '', mode);
     const placeholder = nativeInput.getAttribute('placeholder')
-        || (mode === 'time' ? 'Choose a time' : mode === 'datetime' ? 'Choose date and time' : 'Choose a date');
+        || (mode === 'time' ? 'hh:mm AM/PM' : mode === 'datetime' ? 'MMM D, YYYY hh:mm AM/PM' : 'MMM D, YYYY');
 
     nativeInput.setAttribute(initializedAttribute, 'true');
     nativeInput.dataset.pickerMode = mode;
     nativeInput.dataset.pickerMin = minimum;
     nativeInput.dataset.pickerMax = maximum;
+    nativeInput.value = normalizeBackendValue(nativeInput.value, mode);
+    nativeInput.type = 'hidden';
     nativeInput.required = false;
     nativeInput.removeAttribute('min');
     nativeInput.removeAttribute('max');
@@ -145,7 +179,12 @@ const enhanceDateInput = (nativeInput) => {
     const monthHeading = mode === 'time' ? '' : `
         <div class="tk-date-picker__month-heading">
             <button type="button" class="tk-date-picker__month-button" data-calendar-previous aria-label="Previous month">‹</button>
-            <strong data-calendar-month aria-live="polite"></strong>
+            <div class="tk-date-picker__month-controls" aria-live="polite">
+                <select class="tk-date-picker__month-select" data-calendar-month aria-label="Month">
+                    ${Array.from({ length: 12 }, (_, month) => `<option value="${month}">${new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(2026, month, 1))}</option>`).join('')}
+                </select>
+                <select class="tk-date-picker__year-select" data-calendar-year aria-label="Year"></select>
+            </div>
             <button type="button" class="tk-date-picker__month-button" data-calendar-next aria-label="Next month">›</button>
         </div>
         <div class="tk-date-picker__weekdays" aria-hidden="true">
@@ -184,14 +223,26 @@ const enhanceDateInput = (nativeInput) => {
 
     let viewDate = dateFromValue(nativeInput.value);
     let isOpen = false;
+    let restoringFocus = false;
+    const monthSelect = popover.querySelector('[data-calendar-month]');
+    const yearSelect = popover.querySelector('[data-calendar-year]');
 
     const parsedTime = () => timeFromValue(nativeInput.value);
-    const isoTime = ({ hour, minute }) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    const isoTime = ({ hour, minute, second = 0 }) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
     const currentValueForDate = (date) => {
         const day = localDateValue(date);
         if (mode === 'date') return day;
-        if (mode === 'time') return nativeInput.value || '09:00';
+        if (mode === 'time') return nativeInput.value || '09:00:00';
         return `${day}T${isoTime(parsedTime())}`;
+    };
+    const valueForToday = (date) => {
+        const day = localDateValue(date);
+        if (mode === 'date') return day;
+        return `${day}T${isoTime({
+            hour: date.getHours(),
+            minute: date.getMinutes(),
+            second: date.getSeconds(),
+        })}`;
     };
     const emitChange = () => {
         nativeInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -203,7 +254,8 @@ const enhanceDateInput = (nativeInput) => {
         return (!min || value >= min) && (!max || value <= max);
     };
     const updateField = () => {
-        const value = nativeInput.value;
+        const value = normalizeBackendValue(nativeInput.value, mode);
+        nativeInput.value = value;
         if (!value) {
             visibleInput.value = '';
             visibleInput.setCustomValidity(required ? `Choose ${mode === 'time' ? 'a time' : mode === 'datetime' ? 'a date and time' : 'a date'}.` : '');
@@ -266,10 +318,28 @@ const enhanceDateInput = (nativeInput) => {
         const selected = nativeInput.value ? localDateValue(dateFromValue(nativeInput.value)) : '';
         const today = localDateValue(new Date());
 
-        heading.textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(first);
+        heading.value = String(month);
+        const currentYear = new Date().getFullYear();
+        const minimumYear = Number(nativeInput.dataset.pickerMin?.slice(0, 4)) || 1970;
+        const maximumYear = Number(nativeInput.dataset.pickerMax?.slice(0, 4)) || currentYear + 10;
+        const firstYear = Math.max(1000, Math.min(1970, minimumYear, year));
+        const lastYear = Math.min(9999, Math.max(currentYear + 10, maximumYear, year));
+        yearSelect.replaceChildren();
+        for (let optionYear = firstYear; optionYear <= lastYear; optionYear++) {
+            const option = document.createElement('option');
+            option.value = String(optionYear);
+            option.textContent = String(optionYear);
+            option.disabled = !Array.from({ length: 12 }, (_, optionMonth) =>
+                canMoveMonth(new Date(optionYear, optionMonth, 1))).some(Boolean);
+            yearSelect.append(option);
+        }
+        yearSelect.value = String(year);
+        Array.from(heading.options).forEach((option) => {
+            option.disabled = !canMoveMonth(new Date(year, Number(option.value), 1));
+        });
         previous.disabled = !canMoveMonth(new Date(year, month - 1, 1));
         next.disabled = !canMoveMonth(new Date(year, month + 1, 1));
-        if (todayButton) todayButton.disabled = isUnavailableDay(new Date());
+        if (todayButton) todayButton.disabled = !isWithinRange(valueForToday(new Date()));
         dayGrid.replaceChildren();
 
         const calendarStart = new Date(year, month, 1 - first.getDay());
@@ -347,7 +417,11 @@ const enhanceDateInput = (nativeInput) => {
         popover.hidden = true;
         visibleInput.setAttribute('aria-expanded', 'false');
         trigger.setAttribute('aria-expanded', 'false');
-        if (restoreFocus) visibleInput.focus();
+        if (restoreFocus) {
+            restoringFocus = true;
+            visibleInput.focus();
+            restoringFocus = false;
+        }
     };
     const open = () => {
         if (disabled || readOnly || isOpen) return;
@@ -390,6 +464,40 @@ const enhanceDateInput = (nativeInput) => {
         }
         setValue(fullValue);
     };
+    const updateCalendarMonth = () => {
+        const year = Number(yearSelect.value);
+        const selectedMonth = Number(monthSelect.value);
+        if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+            renderCalendar();
+            return;
+        }
+
+        const availableMonths = Array.from({ length: 12 }, (_, month) => month)
+            .filter((month) => canMoveMonth(new Date(year, month, 1)));
+        const month = availableMonths.includes(selectedMonth)
+            ? selectedMonth
+            : availableMonths.reduce((closest, candidate) =>
+                Math.abs(candidate - selectedMonth) < Math.abs(closest - selectedMonth) ? candidate : closest);
+
+        viewDate = new Date(year, month, 1);
+        renderCalendar();
+        reposition();
+    };
+    const commit = () => {
+        if (visibleInput.value.trim()) {
+            const parsed = parseDisplayedValue(visibleInput.value.trim(), mode);
+            if (!parsed || !isWithinRange(parsed)) {
+                close(true);
+                return;
+            }
+            nativeInput.value = normalizeBackendValue(parsed, mode);
+        } else {
+            nativeInput.value = '';
+        }
+        updateField();
+        emitChange();
+        close(true);
+    };
 
     nativeInput.addEventListener('input', updateField);
     nativeInput.addEventListener('change', updateField);
@@ -409,7 +517,9 @@ const enhanceDateInput = (nativeInput) => {
     visibleInput.addEventListener('blur', () => {
         if (!isOpen && visibleInput.value.trim()) syncTypedValue();
     });
-    visibleInput.addEventListener('focus', open);
+    visibleInput.addEventListener('focus', () => {
+        if (!restoringFocus) open();
+    });
     visibleInput.addEventListener('click', open);
     visibleInput.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
@@ -419,7 +529,16 @@ const enhanceDateInput = (nativeInput) => {
         if (event.key === 'Escape') close();
     });
     trigger.addEventListener('click', open);
+    monthSelect?.addEventListener('change', updateCalendarMonth);
+    yearSelect?.addEventListener('change', updateCalendarMonth);
+    yearSelect?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            updateCalendarMonth();
+        }
+    });
     popover.addEventListener('click', (event) => {
+        event.stopPropagation();
         const button = event.target.closest('button');
         if (!button || button.disabled) return;
         if (button.matches('[data-calendar-previous]')) {
@@ -431,11 +550,15 @@ const enhanceDateInput = (nativeInput) => {
         } else if (button.matches('[data-calendar-date]')) {
             setDate(dateFromValue(button.dataset.calendarDate));
         } else if (button.matches('[data-calendar-today]')) {
-            setDate(new Date());
+            const today = new Date();
+            viewDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            setValue(valueForToday(today));
+            close(true);
         } else if (button.matches('[data-calendar-clear]')) {
             setValue('');
-        } else if (button.matches('[data-calendar-done]')) {
             close(true);
+        } else if (button.matches('[data-calendar-done]')) {
+            commit();
         } else if (button.dataset.timeHour) {
             setTimePart('hour', button.dataset.timeHour);
         } else if (button.dataset.timeMinute) {
@@ -454,6 +577,7 @@ const enhanceDateInput = (nativeInput) => {
     document.addEventListener('scroll', reposition, true);
     window.addEventListener('resize', reposition);
     nativeInput.form?.addEventListener('reset', () => window.setTimeout(() => {
+        nativeInput.value = normalizeBackendValue(nativeInput.value, mode);
         updateField();
         if (mode !== 'time') viewDate = dateFromValue(nativeInput.value);
     }, 0));

@@ -70,8 +70,8 @@ const setupScheduleForm = (form) => {
     };
 
     const syncTimes = (firstDate, lastDate) => {
-        const startTime = start.value.split('T')[1] || '08:00';
-        const endTime = end.value.split('T')[1] || '17:00';
+        const startTime = start.value.match(/[T ](\d{2}:\d{2})/)?.[1] || '08:00';
+        const endTime = end.value.match(/[T ](\d{2}:\d{2})/)?.[1] || '17:00';
         start.value = `${firstDate}T${startTime}`;
         end.value = `${lastDate}T${endTime}`;
         start.dispatchEvent(new Event('input', { bubbles: true }));

@@ -2,6 +2,8 @@ const scanner = document.querySelector('[data-document-scanner]');
 
 if (scanner) {
     const input = scanner.querySelector('[data-document-input]');
+    const cameraInput = scanner.querySelector('[data-camera-input]');
+    const finalUploadInput = scanner.querySelector('[data-final-upload-input]');
     const chooseButton = scanner.querySelector('[data-document-choose]');
     const cameraOpenButton = scanner.querySelector('[data-camera-open]');
     const cameraDialog = scanner.querySelector('[data-camera-dialog]');
@@ -17,6 +19,7 @@ if (scanner) {
     const progressValue = scanner.querySelector('[data-progress-value]');
     const progressBar = scanner.querySelector('[data-progress-bar]');
     const status = scanner.querySelector('[data-document-status]');
+    const errors = scanner.querySelector('[data-document-errors]');
     const results = scanner.querySelector('[data-document-results]');
     const latestAnalysis = scanner.querySelector('[data-latest-analysis]');
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -66,6 +69,17 @@ if (scanner) {
         status.dataset.kind = kind;
     };
 
+    const showUploadErrors = (messages = []) => {
+        errors.replaceChildren();
+        const uniqueMessages = [...new Set(messages.filter((message) => typeof message === 'string' && message.trim()))];
+        uniqueMessages.forEach((message) => {
+            const item = document.createElement('p');
+            item.textContent = message;
+            errors.append(item);
+        });
+        errors.hidden = uniqueMessages.length === 0;
+    };
+
     const showToast = (message, kind) => {
         let toast = document.querySelector('[data-scanner-toast]');
         if (!toast) {
@@ -102,6 +116,75 @@ if (scanner) {
 
     const updateSubmitState = () => {
         submitButton.disabled = !geminiReady || selectedFiles.length === 0 || !consent.checked || isScanning;
+        const label = isScanning
+            ? 'Scanning document...'
+            : selectedFiles.length === 0
+                ? 'Choose your document'
+                : `Scan ${selectedFiles.length} document${selectedFiles.length === 1 ? '' : 's'} with Gemini AI`;
+        const text = document.createTextNode(label);
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = isScanning ? '' : ' ↗';
+        if (isScanning) {
+            icon.className = 'document-scanner__spinner';
+        }
+        submitButton.replaceChildren(text, icon);
+    };
+
+    const syncUploadQueue = () => {
+        const transfer = new DataTransfer();
+        selectedFiles.forEach((file) => transfer.items.add(file));
+        finalUploadInput.files = transfer.files;
+    };
+
+    const normalizeCapturedFile = async (file) => {
+        const extension = file.name?.split('.').pop()?.toLowerCase();
+        const heic = file.type === 'image/heic' || file.type === 'image/heif' || ['heic', 'heif'].includes(extension);
+        const mimeByExtension = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+        const type = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+            ? file.type
+            : mimeByExtension[extension];
+        if (!type && !heic) {
+            setStatus('This camera photo uses an unsupported image format. Choose a JPG, PNG, or WebP photo.', 'error');
+            return null;
+        }
+        const extensionsByType = { 'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/webp': ['webp'] };
+        const hasValidName = Boolean(file.name && file.name !== 'image' && extensionsByType[type]?.includes(extension));
+
+        try {
+            const bitmap = await createImageBitmap(file);
+            const requiresResize = heic || file.size > maxFileSize || bitmap.width > 1800 || bitmap.height > 1800 || !hasValidName || !type;
+            if (!requiresResize) {
+                bitmap.close();
+                return new File([file], file.name, { type, lastModified: file.lastModified || Date.now() });
+            }
+
+            const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close();
+            const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+            if (!jpeg || jpeg.size > maxFileSize) {
+                setStatus('The camera photo is still larger than 10 MB after resizing. Move closer to the document and take another photo.', 'error');
+                return null;
+            }
+
+            return new File([jpeg], `camera-document-${Date.now()}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+        } catch (error) {
+            if (heic) {
+                setStatus('This camera photo uses HEIC and could not be converted by this browser. Choose a JPG or PNG photo instead.', 'error');
+                return null;
+            }
+
+            if (file.size > maxFileSize || !hasValidName || !type) {
+                setStatus('The camera photo could not be resized or prepared. Choose a JPG or PNG photo instead.', 'error');
+                return null;
+            }
+
+            return new File([file], file.name, { type, lastModified: file.lastModified || Date.now() });
+        }
     };
 
     const renderLatestAnalysis = (documentData) => {
@@ -334,6 +417,12 @@ if (scanner) {
             const item = document.createElement('div');
             item.className = 'document-scanner__file is-selected';
 
+            const extension = file.name.split('.').pop()?.toUpperCase() ?? 'FILE';
+            const icon = document.createElement('span');
+            icon.className = 'document-scanner__file-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = ['JPG', 'JPEG', 'PNG', 'WEBP', 'HEIC'].includes(extension) ? 'IMG' : extension;
+
             const name = document.createElement('strong');
             name.textContent = file.name;
 
@@ -361,6 +450,8 @@ if (scanner) {
             replaceButton.disabled = isScanning;
             replaceButton.addEventListener('click', () => {
                 const replacementInput = input.cloneNode();
+                replacementInput.removeAttribute('id');
+                replacementInput.removeAttribute('data-document-input');
                 replacementInput.multiple = false;
                 replacementInput.value = '';
                 replacementInput.addEventListener('change', () => {
@@ -377,6 +468,7 @@ if (scanner) {
             removeButton.className = 'document-scanner__file-action document-scanner__file-action--remove';
             removeButton.setAttribute('aria-label', `Remove ${file.name}`);
             removeButton.title = `Remove ${file.name}`;
+            removeButton.classList.add('document-scanner__remove');
             setFileActionIcon(removeButton, [
                 'M3 6h18',
                 'M8 6V4h8v2',
@@ -384,6 +476,7 @@ if (scanner) {
                 'M10 11v5',
                 'M14 11v5',
             ]);
+            removeButton.replaceChildren(document.createTextNode('Remove (×)'));
             removeButton.disabled = isScanning;
             removeButton.addEventListener('click', () => {
                 selectedFiles = selectedFiles.filter((_, fileIndex) => fileIndex !== index);
@@ -392,7 +485,7 @@ if (scanner) {
             });
 
             actions.append(replaceButton, removeButton);
-            item.append(details, actions);
+            item.append(icon, details, actions);
             selectedList.append(item);
         });
 
@@ -401,6 +494,7 @@ if (scanner) {
         }
 
         updateSubmitState();
+        syncUploadQueue();
     };
 
     const renderDocument = (documentData, prepend = true) => {
@@ -466,14 +560,18 @@ if (scanner) {
 
         const invalid = received.find((file) => {
             const extension = file.name.split('.').pop()?.toLowerCase();
-            return file.size > maxFileSize || !['pdf', 'docx', 'jpg', 'jpeg', 'png', 'webp'].includes(extension);
+            return file.size > maxFileSize || !['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'heic'].includes(extension);
         });
 
         if (invalid) {
-            setStatus(`${invalid.name} is too large or uses an unsupported format.`, 'error');
+            setStatus(invalid.size > maxFileSize
+                ? `${invalid.name} exceeds the 10 MB per-file limit.`
+                : `${invalid.name} uses an unsupported format. Choose PDF, DOC, DOCX, JPG, PNG, WebP, or HEIC.`, 'error');
             input.value = '';
             return;
         }
+
+        showUploadErrors();
 
         if (replaceIndex !== null && selectedFiles[replaceIndex]) {
             const duplicate = selectedFiles.some((file, index) =>
@@ -515,7 +613,7 @@ if (scanner) {
             resolve(succeeded);
         };
         const formData = new FormData();
-        formData.append('file', file, file.name);
+        formData.append('documents[]', file, file.name);
         formData.append('goal', scanner.querySelector('[data-document-goal]')?.value.trim() ?? '');
 
         request.open('POST', scanner.dataset.uploadUrl);
@@ -544,7 +642,11 @@ if (scanner) {
             try {
                 response = JSON.parse(request.responseText);
             } catch (error) {
-                setStatus('The server returned an unreadable response. Please try scanning again.', 'error');
+                const message = request.status === 413
+                    ? 'The server rejected this upload because it exceeds its configured request size limit. Try a smaller file.'
+                    : 'The server returned an unreadable response. Please try scanning again.';
+                showUploadErrors([message]);
+                setStatus(message, 'error');
                 finish(false, 'error');
                 return;
             }
@@ -561,6 +663,8 @@ if (scanner) {
                 renderDocument(response.document);
             }
 
+            const validationMessages = Object.values(response.errors ?? {}).flat();
+            showUploadErrors(validationMessages.length > 0 ? validationMessages : [response.message ?? `Could not scan ${file.name}.`]);
             setStatus(response.message ?? `Could not scan ${file.name}.`, 'error');
             finish(false, [403, 422].includes(request.status) ? 'denied' : 'error');
         });
@@ -593,12 +697,15 @@ if (scanner) {
         historyRequestId += 1;
         updateSubmitState();
         input.disabled = true;
+        cameraInput.disabled = true;
+        finalUploadInput.disabled = true;
         chooseButton.disabled = true;
         cameraOpenButton.disabled = true;
         consent.disabled = true;
         cancelButton.hidden = false;
         progress.hidden = false;
-        const filesToScan = [...selectedFiles];
+        syncUploadQueue();
+        const filesToScan = Array.from(finalUploadInput.files);
         reusedRecentScan = false;
         const failedFiles = [];
         let completed = 0;
@@ -623,6 +730,8 @@ if (scanner) {
         input.value = '';
         renderSelected();
         input.disabled = false;
+        cameraInput.disabled = false;
+        finalUploadInput.disabled = false;
         chooseButton.disabled = false;
         cameraOpenButton.disabled = false;
         consent.checked = false;
@@ -717,6 +826,11 @@ if (scanner) {
     };
 
     cameraOpenButton.addEventListener('click', async () => {
+        if (window.matchMedia('(max-width: 700px)').matches) {
+            cameraInput.click();
+            return;
+        }
+
         if (!navigator.mediaDevices?.getUserMedia) {
             setStatus('Camera capture needs a secure connection and a browser with camera support.', 'error');
             return;
@@ -803,6 +917,11 @@ if (scanner) {
     input.addEventListener('change', () => {
         setFiles(input.files);
         input.value = '';
+    });
+    cameraInput.addEventListener('change', async () => {
+        const capturedFiles = await Promise.all(Array.from(cameraInput.files ?? []).map(normalizeCapturedFile));
+        setFiles(capturedFiles.filter(Boolean));
+        cameraInput.value = '';
     });
     consent.addEventListener('change', updateSubmitState);
     submitButton.addEventListener('click', scanDocuments);

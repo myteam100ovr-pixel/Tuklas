@@ -55,7 +55,7 @@
 
                 <div class="auth-field">
                     <x-label for="date_of_birth" value="{{ __('Date of birth') }}" class="auth-label" />
-                    <x-input id="date_of_birth" class="auth-input" type="date" name="date_of_birth" :value="old('date_of_birth')" min="{{ now()->subYears(31)->addDay()->toDateString() }}" max="{{ now()->subYears(18)->toDateString() }}" required autocomplete="bday" aria-describedby="birth-date-help" />
+                    <x-ui.date-picker id="date_of_birth" class="auth-input" name="date_of_birth" :value="old('date_of_birth')" min="{{ now()->subYears(31)->addDay()->toDateString() }}" max="{{ now()->subYears(18)->toDateString() }}" required autocomplete="bday" aria-describedby="birth-date-help" />
                     <p id="birth-date-help" class="auth-field-help">{{ __('Career Seekers must be 18 to 30 years old.') }}</p>
                     <output class="auth-field-help" for="date_of_birth" data-calculated-age aria-live="polite"></output>
                 </div>

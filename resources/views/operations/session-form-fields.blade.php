@@ -36,7 +36,7 @@
         @endforeach
     </select>
 </label>
-<label>
+<label class="session-form__wide">
     Assigned trainer
     <select name="trainer_id" data-schedule-trainer>
         <option value="">No trainer selected</option>
@@ -55,15 +55,15 @@
 </label>
 <label>
     Starts
-    <input type="datetime-local" name="starts_at" data-schedule-start value="{{ $startsAtValue }}" required>
+    <x-ui.datetime-picker name="starts_at" :value="$startsAtValue" data-schedule-start required />
 </label>
 <label>
     Ends
-    <input type="datetime-local" name="ends_at" data-schedule-end value="{{ $endsAtValue }}" required>
+    <x-ui.datetime-picker name="ends_at" :value="$endsAtValue" data-schedule-end required />
 </label>
 
-<fieldset class="training-date-planner" data-training-date-planner>
-    <legend>Training date plan</legend>
+<fieldset class="training-date-planner" data-training-date-planner aria-labelledby="training-date-planner-title-{{ $session?->id ?? 'new' }}">
+    <h3 class="training-date-planner__heading" id="training-date-planner-title-{{ $session?->id ?? 'new' }}">Training date plan</h3>
     <p data-training-date-summary aria-live="polite">Choose a course with a listed duration and a start date to generate its training dates.</p>
     <label class="training-date-planner__toggle">
         <input type="checkbox" name="skip_weekends" value="1" data-schedule-skip-weekends @checked($skipWeekends)>
@@ -74,7 +74,7 @@
         @foreach ($nonWorkingDates as $nonWorkingDate)
             <label class="training-date-planner__date">
                 <span class="sr-only">Non-working date</span>
-                <input type="date" name="non_working_dates[]" value="{{ $nonWorkingDate }}" data-non-working-date>
+                <x-ui.date-picker name="non_working_dates[]" :value="$nonWorkingDate" data-non-working-date />
                 <button type="button" class="operations-secondary" data-remove-non-working-date aria-label="Remove non-working date">Remove</button>
             </label>
         @endforeach
@@ -84,7 +84,7 @@
         @foreach ($trainingDates as $trainingDate)
             <label class="training-date-planner__date">
                 <span>Training day {{ $loop->iteration }}</span>
-                <input type="date" name="training_dates[]" value="{{ $trainingDate }}" data-training-date required>
+                <x-ui.date-picker name="training_dates[]" :value="$trainingDate" data-training-date required />
             </label>
         @endforeach
     </div>
@@ -96,8 +96,8 @@
     <input type="number" name="capacity" min="1" value="{{ $useOldValues ? old('capacity') : ($session?->capacity ?? '') }}" required>
     <small>Only PESO and TESDA can set or change this limit.</small>
 </label>
-<label
-    >{{ __('Status') }}
+<label>
+    {{ __('Status') }}
     <select name="status">
         <option value="open" @selected(($useOldValues ? old('status') : $session?->status ?? 'open') === 'open')>{{ __('Open') }}</option>
         <option value="closed" @selected(($useOldValues ? old('status') : $session?->status) === 'closed')>{{ __('Closed') }}</option>

@@ -16,6 +16,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -48,8 +49,31 @@ class DocumentScanController extends Controller
         }
 
         $validated = $request->validated();
-        $file = $validated['file'];
-        $user = $request->user();
+        $files = $validated['documents'] ?? [$validated['document'] ?? $validated['file']];
+        $documents = [];
+
+        foreach ($files as $file) {
+            $response = $this->storeFile($file, $validated, $request->user(), $scanner, $catalog, $aiContext, $activity);
+
+            if ($response->getStatusCode() >= 400) {
+                return response()->json($response->getData(true) + ['documents' => $documents], $response->getStatusCode());
+            }
+
+            $payload = $response->getData(true);
+            $documents[] = $payload['document'];
+        }
+
+        if (count($documents) === 1) {
+            return $response;
+        }
+
+        return response()->json(['documents' => $documents], 201);
+    }
+
+    /** @param array<string, mixed> $validated */
+    private function storeFile(UploadedFile $file, array $validated, User $user, GeminiDocumentScanner $scanner, TesdaQualificationCatalog $catalog, AiContextService $aiContext, ActivityNotifier $activity): JsonResponse
+    {
+        $validated['file'] = $file;
         $temporaryPath = $file->getRealPath();
         $fingerprint = is_string($temporaryPath) ? hash_file('sha256', $temporaryPath) : false;
 

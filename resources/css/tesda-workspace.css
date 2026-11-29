@@ -351,3 +351,114 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
     .tk-workspace .scholarships-page,
     .job-opportunities__list { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Keep labels and controls aligned across multi-column operations forms. */
+.operations-page > .operations-card form,
+.operations-page .operations-editor__form,
+.scholarship-applications > article.operations-card form,
+.job-opportunities__list > .operations-card details form,
+.job-applications-list > .job-application-card form.job-application-card__review,
+.job-candidate-workflow__decisions { align-items:start; }
+
+.operations-page > .operations-card form > label,
+.operations-page .operations-editor__form > label,
+.scholarship-applications > article.operations-card form > label,
+.job-opportunities__list > .operations-card details form > label,
+.job-applications-list > .job-application-card form.job-application-card__review > label,
+.job-candidate-workflow__decisions > label,
+.trainer-courses__form > label,
+.trainer-courses__form-row > label {
+    display:grid;
+    align-content:start;
+    gap:.5rem;
+    min-width:0;
+    color:var(--ink-2);
+    font-size:.75rem;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.operations-page > .operations-card form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.operations-page .operations-editor__form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.scholarship-applications > article.operations-card form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.job-opportunities__list > .operations-card details form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.job-applications-list > .job-application-card form.job-application-card__review :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.job-candidate-workflow__decisions :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select),
+.trainer-courses__form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.tk-date-picker__field),select) {
+    height:2.75rem;
+    min-height:2.75rem;
+    padding:0 .875rem;
+    border:1px solid var(--input-line,var(--line));
+    border-radius:.5rem;
+    color:var(--ink);
+    background:var(--input-surface,var(--surface-2));
+    font-size:.875rem;
+    line-height:1.25rem;
+}
+
+.operations-page > .operations-card form textarea,
+.operations-page .operations-editor__form textarea,
+.scholarship-applications > article.operations-card form textarea,
+.job-opportunities__list > .operations-card details form textarea,
+.job-applications-list > .job-application-card form.job-application-card__review textarea,
+.trainer-courses__form textarea {
+    min-height:6rem;
+    padding:.75rem .875rem;
+    border:1px solid var(--input-line,var(--line));
+    border-radius:.5rem;
+    color:var(--ink);
+    background:var(--input-surface,var(--surface-2));
+    font-size:.875rem;
+    line-height:1.5;
+}
+
+.operations-page > .operations-card form label > small,
+.operations-page .operations-editor__form label > span,
+.scholarship-applications > article.operations-card form label > span,
+.job-opportunities__list > .operations-card details form label > span {
+    margin-top:-.125rem;
+    color:#8e8a9e;
+    font-size:.75rem;
+    font-weight:400;
+    line-height:1.625;
+}
+
+.operations-page > .operations-card form :is(input,select,textarea):focus-visible,
+.operations-page .operations-editor__form :is(input,select,textarea):focus-visible,
+.scholarship-applications > article.operations-card form :is(input,select,textarea):focus-visible,
+.job-opportunities__list > .operations-card details form :is(input,select,textarea):focus-visible,
+.job-applications-list > .job-application-card form.job-application-card__review :is(input,select,textarea):focus-visible,
+.trainer-courses__form :is(input,select,textarea):focus-visible {
+    border-color:var(--violet);
+    outline:2px solid color-mix(in srgb,var(--violet) 26%,transparent);
+    outline-offset:1px;
+}
+
+.operations-page > .operations-card form[data-training-schedule-form] {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    column-gap:1.5rem;
+    row-gap:1.25rem;
+}
+.operations-page > .operations-card form[data-training-schedule-form] > .session-form__wide,
+.training-date-planner { grid-column:1/-1; }
+.training-date-planner { gap:.75rem; padding:1.25rem; border-radius:.75rem; }
+.training-date-planner__heading { grid-column:1/-1; margin:0 0 .5rem; color:var(--ink); font-size:.875rem; font-weight:600; line-height:1.25rem; }
+.training-date-planner__date { align-items:start; }
+.training-date-planner__date .tk-date-picker { align-self:start; }
+.operations-page > .operations-card form[data-training-schedule-form] .training-date-planner__date input:not(.tk-date-picker__native) { padding:0 .875rem!important; }
+.training-date-planner > small { margin-top:.125rem; font-size:.75rem; line-height:1.625; }
+
+.trainer-courses__form-row { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:1.25rem 1.5rem; }
+.trainer-courses__form-row > label > small { color:#b44838; font-size:.75rem; line-height:1.5; }
+.operations-page > .operations-card form label:has(input[type="checkbox"]),
+.operations-page > .operations-card form label:has(input[type="radio"]) { align-content:center; }
+.operations-page > .operations-card form label:has(input[type="checkbox"]) input,
+.operations-page > .operations-card form label:has(input[type="radio"]) input { height:auto; min-height:0; padding:0; }
+
+@container operations-page (max-width: 48rem) {
+    .operations-page > .operations-card form[data-training-schedule-form] { grid-template-columns:minmax(0,1fr); }
+    .operations-page > .operations-card form[data-training-schedule-form] > .session-form__wide,
+    .training-date-planner { grid-column:auto; }
+    .trainer-courses__form-row { grid-template-columns:minmax(0,1fr); }
+}
