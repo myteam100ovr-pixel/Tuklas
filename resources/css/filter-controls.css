@@ -49,6 +49,8 @@
     opacity: 1;
 }
 
+.operations-search__controls [hidden] { display: none !important; }
+
 .operations-search__controls :is(input, button, a),
 .training-applications-filter-actions :is(button, a),
 .tesda-center-filter :is(button, a) {
