@@ -384,21 +384,43 @@ ThemeData tkTheme(Brightness brightness, {bool reduceMotion = false}) {
       hintStyle: TextStyle(color: c.muted),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return c.surface2;
+          return selectedColor;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return c.muted;
+          return c.isDark ? c.bg : Colors.white;
+        }),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        side: BorderSide(color: c.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      style: ButtonStyle(
+        foregroundColor: WidgetStatePropertyAll(c.ink2),
+        backgroundColor: WidgetStatePropertyAll(c.surface),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        side: WidgetStatePropertyAll(BorderSide(color: c.line)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      style: ButtonStyle(
+        foregroundColor: WidgetStatePropertyAll(selectedColor),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

@@ -504,15 +504,17 @@ class _TesdaViewState extends State<TesdaView> {
                 const SizedBox(height: 14),
                 _trainingRecommendationsCard(context, trainingRecommendations),
                 const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _centerTypeChip(context, 'All', null),
-                    _centerTypeChip(context, 'PTC', 'PTC'),
-                    _centerTypeChip(context, 'PSAT', 'PSAT'),
-                    _centerTypeChip(context, 'Private', 'PRIVATE'),
-                  ],
+                TkFilterPanel(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _centerTypeChip(context, 'All', null),
+                      _centerTypeChip(context, 'PTC', 'PTC'),
+                      _centerTypeChip(context, 'PSAT', 'PSAT'),
+                      _centerTypeChip(context, 'Private', 'PRIVATE'),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(

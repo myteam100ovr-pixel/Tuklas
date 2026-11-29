@@ -163,6 +163,72 @@ class TkCard extends StatelessWidget {
   }
 }
 
+/// Shared surface for search and filter controls across every role workspace.
+class TkFilterPanel extends StatelessWidget {
+  const TkFilterPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(12),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TkColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+enum TkActionTone { primary, success, danger }
+
+/// Filled action button with consistent primary and decision colors.
+class TkActionButton extends StatelessWidget {
+  const TkActionButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.tone = TkActionTone.primary,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final TkActionTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TkColors.of(context);
+    final actionColor = switch (tone) {
+      TkActionTone.primary => null,
+      TkActionTone.success => colors.good,
+      TkActionTone.danger => colors.bad,
+    };
+
+    return FilledButton(
+      onPressed: onPressed,
+      style: actionColor == null
+          ? null
+          : FilledButton.styleFrom(
+              backgroundColor: actionColor,
+              foregroundColor: colors.isDark ? colors.bg : Colors.white,
+              disabledBackgroundColor: colors.surface2,
+              disabledForegroundColor: colors.muted,
+            ),
+      child: Text(label),
+    );
+  }
+}
+
 class TkChip extends StatelessWidget {
   const TkChip({super.key, required this.label, this.tone = 'neutral'});
 

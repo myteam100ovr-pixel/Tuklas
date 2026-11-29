@@ -71,16 +71,18 @@ class _MessagesViewState extends State<MessagesView> {
               style: tkText(context, color: c.muted),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => setState(() => _people = _loadPeople()),
-              decoration: InputDecoration(
-                hintText: tkL10n(context).messagesSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: () => setState(() => _people = _loadPeople()),
+            TkFilterPanel(
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => setState(() => _people = _loadPeople()),
+                decoration: InputDecoration(
+                  hintText: tkL10n(context).messagesSearchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.arrow_forward),
+                    onPressed: () => setState(() => _people = _loadPeople()),
+                  ),
                 ),
               ),
             ),

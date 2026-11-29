@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../date_format.dart';
+import '../theme.dart';
 import '../ui.dart';
 import '../workspace_realtime.dart';
 import 'workspace_form.dart';
@@ -662,9 +663,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -688,9 +690,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -758,9 +761,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -786,9 +790,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -812,9 +817,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -838,9 +844,10 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Delete',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            tone: TkActionTone.danger,
           ),
         ],
       ),
@@ -890,18 +897,20 @@ class _OperationsViewState extends State<OperationsView> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          TkActionButton(
+            label: 'Decline',
             onPressed: () => Navigator.pop(
               dialogContext,
               stage == 'final' ? 'rejected' : 'failed',
             ),
-            child: const Text('Decline'),
+            tone: TkActionTone.danger,
           ),
-          FilledButton(
+          TkActionButton(
+            label: 'Accept',
             onPressed: isReady
                 ? () => Navigator.pop(dialogContext, 'approved')
                 : null,
-            child: const Text('Accept'),
+            tone: TkActionTone.success,
           ),
         ],
       ),
@@ -940,13 +949,14 @@ class _OperationsViewState extends State<OperationsView> {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            TkActionButton(
+              label: 'Confirm decline',
               onPressed: () {
                 if (formKey.currentState?.validate() == true) {
                   Navigator.pop(dialogContext, reasonController.text.trim());
                 }
               },
-              child: const Text('Confirm decline'),
+              tone: TkActionTone.danger,
             ),
           ],
         ),
@@ -958,11 +968,7 @@ class _OperationsViewState extends State<OperationsView> {
     await _action(
       '/scholarship-applications/${application['id']}',
       method: 'PUT',
-      data: {
-        'stage': stage,
-        'decision': decision,
-        'notes': ?notes,
-      },
+      data: {'stage': stage, 'decision': decision, 'notes': ?notes},
     );
   }
 
@@ -1623,33 +1629,35 @@ class _OperationsViewState extends State<OperationsView> {
             if (_searchable)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: TextField(
-                  controller: _search,
-                  maxLength: 100,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _applySearch(),
-                  decoration: InputDecoration(
-                    hintText: 'Search ${widget.section.toLowerCase()}',
-                    counterText: '',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_query.isNotEmpty)
+                child: TkFilterPanel(
+                  child: TextField(
+                    controller: _search,
+                    maxLength: 100,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _applySearch(),
+                    decoration: InputDecoration(
+                      hintText: 'Search ${widget.section.toLowerCase()}',
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_query.isNotEmpty)
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              tooltip: 'Clear search',
+                              onPressed: () {
+                                _search.clear();
+                                _applySearch();
+                              },
+                            ),
                           IconButton(
-                            icon: const Icon(Icons.close),
-                            tooltip: 'Clear search',
-                            onPressed: () {
-                              _search.clear();
-                              _applySearch();
-                            },
+                            icon: const Icon(Icons.arrow_forward),
+                            tooltip: 'Search',
+                            onPressed: _applySearch,
                           ),
-                        IconButton(
-                          icon: const Icon(Icons.arrow_forward),
-                          tooltip: 'Search',
-                          onPressed: _applySearch,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -2022,6 +2030,11 @@ class _OperationsViewState extends State<OperationsView> {
                                                           seeker['email'],
                                                     },
                                                   ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: TkColors.of(
+                                                context,
+                                              ).good,
+                                            ),
                                             child: const Text('Mark hired'),
                                           ),
                                           TextButton(
@@ -2031,6 +2044,11 @@ class _OperationsViewState extends State<OperationsView> {
                                                     item,
                                                     seeker,
                                                   ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: TkColors.of(
+                                                context,
+                                              ).bad,
+                                            ),
                                             child: const Text('Not selected'),
                                           ),
                                         ],
@@ -2054,6 +2072,9 @@ class _OperationsViewState extends State<OperationsView> {
                               : () => _deleteScholarship(item),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete scholarship'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Centers' && _canManage)
                         TextButton.icon(
@@ -2062,6 +2083,9 @@ class _OperationsViewState extends State<OperationsView> {
                               : () => _deleteTrainingCenter(item),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete center'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Jobs' && _role == 'admin')
                         TextButton.icon(
@@ -2070,6 +2094,9 @@ class _OperationsViewState extends State<OperationsView> {
                               : () => _deleteJobOpportunity(item),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete opening'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Career paths' && _canManage)
                         TextButton.icon(
@@ -2081,6 +2108,9 @@ class _OperationsViewState extends State<OperationsView> {
                                 ),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete career path'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Sessions' && _canManage)
                         TextButton.icon(
@@ -2089,6 +2119,9 @@ class _OperationsViewState extends State<OperationsView> {
                               : () => _deleteTrainingSession(item),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete session'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Assessments' && _canManage)
                         TextButton.icon(
@@ -2097,6 +2130,9 @@ class _OperationsViewState extends State<OperationsView> {
                               : () => _deleteAssessmentRecord(item),
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('Delete assessment'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: TkColors.of(context).bad,
+                          ),
                         ),
                       if (widget.section == 'Trainers' && _canManage)
                         TextButton(
@@ -2168,15 +2204,18 @@ class _OperationsViewState extends State<OperationsView> {
                       if (widget.section == 'Applications' &&
                           _role != 'youth' &&
                           item['status'] == 'pending')
-                        Row(
+                        Wrap(
+                          spacing: 8,
                           children: [
-                            TextButton(
+                            TkActionButton(
+                              label: 'Accept',
                               onPressed: _busy
                                   ? null
                                   : () => _acceptTrainingApplication(item),
-                              child: const Text('Accept'),
+                              tone: TkActionTone.success,
                             ),
-                            TextButton(
+                            TkActionButton(
+                              label: 'Decline',
                               onPressed: _busy
                                   ? null
                                   : () => _action(
@@ -2184,7 +2223,7 @@ class _OperationsViewState extends State<OperationsView> {
                                       method: 'PUT',
                                       data: {'status': 'declined'},
                                     ),
-                              child: const Text('Decline'),
+                              tone: TkActionTone.danger,
                             ),
                           ],
                         ),

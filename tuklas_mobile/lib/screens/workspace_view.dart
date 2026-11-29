@@ -1140,9 +1140,11 @@ class _WorkspaceViewState extends State<WorkspaceView> {
         'Choosing a training plan does not enroll you. Confirm schedules and availability with the provider.',
       ),
       const SizedBox(height: 16),
-      TextField(
-        decoration: const InputDecoration(labelText: 'Search qualifications'),
-        onChanged: (v) => setState(() => _search = v.toLowerCase()),
+      TkFilterPanel(
+        child: TextField(
+          decoration: const InputDecoration(labelText: 'Search qualifications'),
+          onChanged: (v) => setState(() => _search = v.toLowerCase()),
+        ),
       ),
       const SizedBox(height: 16),
       for (final raw in qualifications.where(
