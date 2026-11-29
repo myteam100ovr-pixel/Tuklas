@@ -139,9 +139,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   String get _role => '${ApiClient.instance.user?['role']}';
 
   List<String> get _groupItems => switch ((_role, _tab)) {
-    ('admin', 2) => ['Scholarships', 'Course catalog', 'Career paths'],
     ('admin', 4) => [
       'Openings',
+      'Scholarships',
+      'Course catalog',
+      'Career paths',
       'Centers',
       'Trainers',
       'Dates',
@@ -155,7 +157,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       'Account & security',
       'Patch Notes',
     ],
-    ('youth', 2) => [
+    ('youth', 3) => [
       'Courses',
       'Scholarships',
       'Centers',
@@ -165,8 +167,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       'Skills assessment',
       'Training plans',
     ],
-    ('youth', 3) => ['Messages', 'Notifications'],
     ('youth', 4) => [
+      'Messages',
+      'Notifications',
       'Profile',
       'TuklasBot',
       'Account & security',
@@ -192,10 +195,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   };
 
   String get _defaultGroupItem => switch ((_role, _tab)) {
-    ('admin', 2) => 'Scholarships',
+    ('admin', 2) => 'Document Scanner',
     ('admin', 4) => 'Centers',
-    ('youth', 2) => 'Courses',
-    ('youth', 3) => 'Messages',
+    ('youth', 2) => 'Document Scanner',
+    ('youth', 3) => 'Courses',
+    ('youth', 4) => 'Messages',
     ('tesda_admin', 1) => 'Centers',
     ('tesda_admin', 2) => 'Course catalog',
     ('tesda_admin', 3) => 'Messages',
@@ -240,6 +244,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       'Document Scanner' => ScannerView(
         key: const ValueKey('scanner'),
         onScanComplete: _handleScanComplete,
+        onOpenLink: _openSystemLink,
       ),
       'Messages' => const MessagesView(),
       'Notifications' => const WorkspaceView(section: 'Notifications'),
@@ -268,11 +273,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   String get _hubTitle => switch ((_role, _tab)) {
-    ('admin', 2) => 'Programs',
     ('admin', 4) => 'More tools',
-    ('youth', 2) => 'Training',
-    ('youth', 3) => 'Inbox',
-    ('youth', 4) => 'Profile and settings',
+    ('youth', 3) => 'Training',
+    ('youth', 4) => 'More tools',
     ('tesda_admin', 1) => 'Training',
     ('tesda_admin', 2) => 'Programs',
     ('tesda_admin', 3) => 'Inbox',
@@ -525,7 +528,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       child: Text(
                         _checkingVerification
                             ? tkL10n(context).pleaseWait
-                                : tkL10n(context).verifiedEmailButton,
+                            : tkL10n(context).verifiedEmailButton,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -603,14 +606,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       bottomNavigationBar: TkBottomNavigation(
         selectedIndex: _tab,
         onDestinationSelected: _selectTab,
+        onScannerPressed: () => _selectTab(2),
       ),
-      floatingActionButton: _role == 'admin' || _role == 'youth'
-          ? FloatingActionButton.extended(
-              onPressed: () => _openWorkspace('Document Scanner'),
-              icon: const Icon(Icons.document_scanner_outlined),
-              label: Text(tkL10n(context).scanDocument),
-            )
-          : null,
     );
   }
 }

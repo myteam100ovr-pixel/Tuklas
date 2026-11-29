@@ -408,16 +408,131 @@ class TkBottomNavigation extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.onScannerPressed,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final VoidCallback? onScannerPressed;
 
   @override
   Widget build(BuildContext context) {
     final c = TkColors.of(context);
     final user = ApiClient.instance.user ?? <String, dynamic>{};
     final role = '${user['role'] ?? ''}';
+    final hasPrimaryScanner = role == 'admin' || role == 'youth';
+
+    if (hasPrimaryScanner) {
+      final List<(int, String, IconData, IconData)> destinations =
+          role == 'admin'
+          ? [
+              (0, 'Home', Icons.dashboard_outlined, Icons.dashboard),
+              (1, 'Applications', Icons.assignment_outlined, Icons.assignment),
+              (3, 'Users', Icons.people_outline, Icons.people),
+              (4, 'More', Icons.grid_view_outlined, Icons.grid_view),
+            ]
+          : [
+              (0, 'Home', Icons.dashboard_outlined, Icons.dashboard),
+              (1, 'Jobs', Icons.work_outline, Icons.work),
+              (3, 'Training', Icons.school_outlined, Icons.school),
+              (4, 'More', Icons.grid_view_outlined, Icons.grid_view),
+            ];
+      final colorScheme = Theme.of(context).colorScheme;
+
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+          child: SizedBox(
+            height: 78,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  top: 12,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    key: const ValueKey('bottom-navigation-panel'),
+                    decoration: _navigationPanelDecoration(context),
+                    child: Row(
+                      children: [
+                        for (final destination in destinations.take(2))
+                          Expanded(
+                            child: _TkNavigationItem(
+                              label: tkWorkspaceLabel(context, destination.$2),
+                              icon: destination.$3,
+                              selectedIcon: destination.$4,
+                              selected: selectedIndex == destination.$1,
+                              onTap: () =>
+                                  onDestinationSelected(destination.$1),
+                            ),
+                          ),
+                        const SizedBox(width: 68),
+                        for (final destination in destinations.skip(2))
+                          Expanded(
+                            child: _TkNavigationItem(
+                              label: tkWorkspaceLabel(context, destination.$2),
+                              icon: destination.$3,
+                              selectedIcon: destination.$4,
+                              selected: selectedIndex == destination.$1,
+                              onTap: () =>
+                                  onDestinationSelected(destination.$1),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: 82,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: FloatingActionButton(
+                            heroTag: 'tuklas-document-scanner-nav',
+                            onPressed: onScannerPressed,
+                            tooltip: tkWorkspaceLabel(
+                              context,
+                              'Document Scanner',
+                            ),
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            elevation: 4,
+                            child: const Icon(
+                              Icons.document_scanner_outlined,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          tkWorkspaceLabel(context, 'Scanner'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tkText(
+                            context,
+                            size: 10,
+                            weight: selectedIndex == 2 ? 600 : 500,
+                            color: selectedIndex == 2 ? c.taskMeta : c.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final destinations = role == 'tesda_admin'
         ? [
             ('Home', Icons.dashboard_outlined, Icons.dashboard),
@@ -484,6 +599,78 @@ class TkBottomNavigation extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TkNavigationItem extends StatelessWidget {
+  const _TkNavigationItem({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TkColors.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox.expand(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: motionController.enabled
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
+                width: 40,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: selected ? colorScheme.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  size: 20,
+                  color: selected ? colorScheme.onPrimary : colors.muted,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: tkText(
+                    context,
+                    size: 10,
+                    weight: selected ? 600 : 400,
+                    color: selected ? colors.ink : colors.muted,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
