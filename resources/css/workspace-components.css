@@ -5,6 +5,19 @@
 .ui-status-pill__count { display:inline-grid; min-width:1.35rem; min-height:1.35rem; place-items:center; padding:0 .3rem; border-radius:999px; color:var(--muted); background:var(--surface-2); font-size:.66rem; font-variant-numeric:tabular-nums; }
 .ui-status-pill.is-active .ui-status-pill__count { color:var(--violet); background:color-mix(in srgb,var(--violet) 18%,var(--surface)); }
 .ui-filter-bar { min-width:0; }
+.tk-workspace :where(.operations-card,.workspace-panel,.workspace-stats article,.workspace-focus,.workspace-get-started,.tesda-section,.tesda-provider-card,.qualification-card,.trainer-courses__card,.patch-notes-card,.recommendation-card__job) {
+    border-color:var(--line);
+    border-radius:.85rem;
+    background:var(--surface-2);
+    color:var(--ink);
+    box-shadow:none;
+}
+.tk-workspace :where(.suite-page,.operations-page,.workspace,.assessment-page,.tesda-main) { width:100%; max-width:none; min-width:0; }
+.tk-workspace :where(.workspace-eyebrow,.workspace-stat-number,.workspace-muted,.suite-description) { color:var(--muted); }
+.tk-workspace :where(.operations-card,.workspace-panel,.tesda-provider-card,.qualification-card,.trainer-courses__card) :where(h2,h3,h4,strong) { color:var(--ink); }
+.tk-workspace :where(.operations-card,.workspace-panel,.tesda-provider-card,.qualification-card,.trainer-courses__card) :where(p,small,figcaption) { color:var(--ink-2); }
+.tk-workspace :where(input:not([type='checkbox']):not([type='radio']):not([type='file']),select,textarea) { border-color:var(--input-line,var(--line)); background-color:var(--input-surface,var(--surface)); color:var(--ink); }
+.tk-workspace :where(input,textarea)::placeholder { color:var(--muted); opacity:1; }
 .ui-record-card { min-width:0; border:1px solid var(--line); border-radius:.75rem; color:var(--ink); background:var(--surface-2); }
 .ui-record-card__header { display:flex; min-width:0; align-items:flex-start; justify-content:space-between; gap:.75rem; }
 .ui-record-card__header h2 { min-width:0; margin:0; color:var(--ink); font-size:1rem; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
@@ -28,6 +41,10 @@
 .ui-modal__close { display:grid; width:2.25rem; height:2.25rem; flex:0 0 auto; place-items:center; border:1px solid var(--input-line,var(--line)); border-radius:.55rem; color:var(--ink-2); background:var(--input-surface,var(--surface)); font-size:1.4rem; line-height:1; }
 .ui-modal__content { padding:1.25rem; }
 .suite-heading-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; }
+.tk-workspace .role-dashboard { color:var(--ink); background:var(--bg); }
+.tk-workspace :where(.role-dashboard__summary-card,.role-dashboard__panel,.role-dashboard__card,.role-dashboard__action) { border-color:var(--line); background:var(--surface-2); color:var(--ink); box-shadow:none; }
+.tk-workspace :where(.role-dashboard__panel-heading h2,.role-dashboard__action-copy strong) { color:var(--ink); }
+.tk-workspace :where(.role-dashboard__panel-heading p,.role-dashboard__action-copy small,.role-dashboard__summary-card span) { color:var(--muted); }
 .tk-modal-confirm { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:1rem; padding:1.4rem; }
 .tk-modal-confirm__icon { display:grid; width:2.5rem; height:2.5rem; place-items:center; border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line)); border-radius:999px; color:var(--bad); background:var(--bad-bg); }
 .tk-modal-confirm__copy { display:grid; gap:.65rem; min-width:0; }
