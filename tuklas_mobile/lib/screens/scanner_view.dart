@@ -53,11 +53,6 @@ class _ScannerViewState extends State<ScannerView> {
     super.dispose();
   }
 
-  bool get _readPickerFilesAsStream =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-
   Future<PlatformFile?> _loadPickedFile(PlatformFile file) async {
     if (file.size > 10 * 1024 * 1024) return file;
     final existingBytes = file.bytes;
@@ -108,11 +103,15 @@ class _ScannerViewState extends State<ScannerView> {
   }
 
   Future<void> _rememberExternalAction(String? action) async {
-    final preferences = await SharedPreferences.getInstance();
-    if (action == null) {
-      await preferences.remove(scannerPendingExternalActionKey);
-    } else {
-      await preferences.setString(scannerPendingExternalActionKey, action);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (action == null) {
+        await preferences.remove(scannerPendingExternalActionKey);
+      } else {
+        await preferences.setString(scannerPendingExternalActionKey, action);
+      }
+    } catch (_) {
+      // Picker and camera access must keep working if local marker storage fails.
     }
   }
 
@@ -142,8 +141,8 @@ class _ScannerViewState extends State<ScannerView> {
         type: FileType.custom,
         allowedExtensions: const ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'webp'],
         allowMultiple: true,
-        withData: !_readPickerFilesAsStream,
-        withReadStream: _readPickerFilesAsStream,
+        withData: true,
+        withReadStream: false,
       );
     } catch (error) {
       await _rememberExternalAction(null);
@@ -234,8 +233,8 @@ class _ScannerViewState extends State<ScannerView> {
         type: FileType.custom,
         allowedExtensions: const ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'webp'],
         allowMultiple: false,
-        withData: !_readPickerFilesAsStream,
-        withReadStream: _readPickerFilesAsStream,
+        withData: true,
+        withReadStream: false,
       );
       await _rememberExternalAction(null);
       if (!mounted || result == null || result.files.isEmpty) return;
