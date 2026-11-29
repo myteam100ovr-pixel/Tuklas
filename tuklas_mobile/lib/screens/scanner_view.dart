@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
+import '../picked_file_loader.dart';
 import '../theme.dart';
 import '../ui.dart';
 
@@ -27,6 +27,8 @@ class ScannerView extends StatefulWidget {
 }
 
 class _ScannerViewState extends State<ScannerView> {
+  static const _maximumFileBytes = 10 * 1024 * 1024;
+
   final GlobalKey _selectedFilesKey = GlobalKey();
   final TextEditingController _goalController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
@@ -51,55 +53,6 @@ class _ScannerViewState extends State<ScannerView> {
   void dispose() {
     _goalController.dispose();
     super.dispose();
-  }
-
-  Future<PlatformFile?> _loadPickedFile(PlatformFile file) async {
-    if (file.size > 10 * 1024 * 1024) return file;
-    final existingBytes = file.bytes;
-    if (existingBytes != null) {
-      return PlatformFile(
-        name: file.name,
-        size: existingBytes.length,
-        bytes: existingBytes,
-        path: file.path,
-      );
-    }
-
-    final stream = file.readStream;
-    if (stream != null) {
-      try {
-        final builder = BytesBuilder(copy: false);
-        await for (final chunk in stream) {
-          builder.add(chunk);
-        }
-        final bytes = builder.takeBytes();
-        if (bytes.isNotEmpty) {
-          return PlatformFile(
-            name: file.name,
-            size: bytes.length,
-            bytes: bytes,
-            path: file.path,
-          );
-        }
-      } catch (_) {
-        // Some Android document providers expose a path but an unusable stream.
-      }
-    }
-
-    final path = file.path;
-    if (!kIsWeb && path != null && path.isNotEmpty) {
-      final bytes = await XFile(path).readAsBytes();
-      if (bytes.isNotEmpty) {
-        return PlatformFile(
-          name: file.name,
-          size: bytes.length,
-          bytes: bytes,
-          path: path,
-        );
-      }
-    }
-
-    return null;
   }
 
   Future<void> _rememberExternalAction(String? action) async {
@@ -141,10 +94,11 @@ class _ScannerViewState extends State<ScannerView> {
         type: FileType.custom,
         allowedExtensions: const ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'webp'],
         allowMultiple: true,
-        withData: true,
-        withReadStream: false,
+        withData: false,
+        withReadStream: true,
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Scanner file picker failed: $error\n$stackTrace');
       await _rememberExternalAction(null);
       if (mounted) {
         final denied = _isPermissionDenied(error);
@@ -174,45 +128,60 @@ class _ScannerViewState extends State<ScannerView> {
     });
     final preparedFiles = <PlatformFile>[];
     String? preparationError;
+    var remainingSlots = 5 - _selectedFiles.length;
+    var reachedLimit = false;
     for (final pickedFile in result.files) {
-      if (pickedFile.size > 10 * 1024 * 1024) {
+      if (remainingSlots <= 0) {
+        reachedLimit = true;
+        break;
+      }
+      if (pickedFile.size > _maximumFileBytes) {
         preparationError ??= l10n.fileOverTenMb(pickedFile.name);
         continue;
       }
       try {
-        final file = await _loadPickedFile(pickedFile);
+        final file = await loadPickedFile(
+          pickedFile,
+          maximumBytes: _maximumFileBytes,
+        );
         if (file == null) {
           preparationError ??= l10n.fileCouldNotRead(pickedFile.name);
-        } else if (file.size > 10 * 1024 * 1024) {
+        } else if (file.size > _maximumFileBytes) {
           preparationError ??= l10n.fileOverTenMb(file.name);
         } else {
-          preparedFiles.add(file);
+          final duplicate =
+              _selectedFiles.any(
+                (selected) =>
+                    selected.bytes != null &&
+                    file.bytes != null &&
+                    listEquals(selected.bytes, file.bytes),
+              ) ||
+              preparedFiles.any(
+                (selected) =>
+                    selected.bytes != null &&
+                    file.bytes != null &&
+                    listEquals(selected.bytes, file.bytes),
+              );
+          if (!duplicate) {
+            preparedFiles.add(file);
+            remainingSlots--;
+          }
         }
-      } catch (_) {
+      } on PickedFileTooLargeException {
+        preparationError ??= l10n.fileOverTenMb(pickedFile.name);
+      } catch (error, stackTrace) {
+        debugPrint(
+          'Could not read scanner file ${pickedFile.name}: $error\n$stackTrace',
+        );
         preparationError ??= l10n.fileCouldNotRead(pickedFile.name);
       }
     }
     if (!mounted) return;
-    var addedCount = 0;
-    var reachedLimit = false;
+    final addedCount = preparedFiles.length;
     setState(() {
       _preparingFiles = false;
       _preparingFileNames = const [];
-      for (final file in preparedFiles) {
-        final duplicate = _selectedFiles.any(
-          (selected) =>
-              (selected.bytes != null &&
-              file.bytes != null &&
-              listEquals(selected.bytes, file.bytes)),
-        );
-        if (duplicate) continue;
-        if (_selectedFiles.length >= 5) {
-          reachedLimit = true;
-          continue;
-        }
-        _selectedFiles.add(file);
-        addedCount++;
-      }
+      _selectedFiles.addAll(preparedFiles);
       _error =
           preparationError ??
           (reachedLimit ? tkL10n(context).maxFiveScans : null);
@@ -233,8 +202,8 @@ class _ScannerViewState extends State<ScannerView> {
         type: FileType.custom,
         allowedExtensions: const ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'webp'],
         allowMultiple: false,
-        withData: true,
-        withReadStream: false,
+        withData: false,
+        withReadStream: true,
       );
       await _rememberExternalAction(null);
       if (!mounted || result == null || result.files.isEmpty) return;
@@ -252,9 +221,23 @@ class _ScannerViewState extends State<ScannerView> {
         });
         return;
       }
-      final file = await _loadPickedFile(pickedFile);
+      PlatformFile? loadedFile;
+      try {
+        loadedFile = await loadPickedFile(
+          pickedFile,
+          maximumBytes: _maximumFileBytes,
+        );
+      } on PickedFileTooLargeException {
+        if (!mounted) return;
+        setState(() {
+          _preparingFiles = false;
+          _preparingFileNames = const [];
+          _error = tkL10n(context).fileOverTenMb(pickedFile.name);
+        });
+        return;
+      }
       if (!mounted) return;
-      if (file == null) {
+      if (loadedFile == null) {
         setState(() {
           _preparingFiles = false;
           _preparingFileNames = const [];
@@ -262,7 +245,8 @@ class _ScannerViewState extends State<ScannerView> {
         });
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
+      final file = loadedFile;
+      if (file.size > _maximumFileBytes) {
         setState(() {
           _preparingFiles = false;
           _preparingFileNames = const [];
@@ -295,7 +279,8 @@ class _ScannerViewState extends State<ScannerView> {
       });
       _revealSelectedFiles();
       _showToast(tkL10n(context).readyToScan);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Could not replace scanner file: $error\n$stackTrace');
       await _rememberExternalAction(null);
       if (mounted) {
         setState(() {
@@ -317,7 +302,10 @@ class _ScannerViewState extends State<ScannerView> {
           _preparingFileNames = [photo.name];
         });
       }
-      final bytes = await photo.readAsBytes();
+      final bytes = await readBytesWithinLimit(
+        photo.openRead(),
+        maximumBytes: _maximumFileBytes,
+      );
       if (!mounted) {
         return;
       }
@@ -325,8 +313,8 @@ class _ScannerViewState extends State<ScannerView> {
         _preparingFiles = false;
         _preparingFileNames = const [];
       });
-      if (bytes.length > 10 * 1024 * 1024) {
-        setState(() => _error = tkL10n(context).photoOverTenMb);
+      if (bytes.isEmpty) {
+        setState(() => _error = tkL10n(context).capturedPhotoUnreadable);
         _showToast(_error!, isError: true);
         return;
       }
@@ -371,7 +359,17 @@ class _ScannerViewState extends State<ScannerView> {
             ? tkL10n(context).photoAddedReady
             : tkL10n(context).photoAddedReplacement,
       );
-    } catch (_) {
+    } on PickedFileTooLargeException {
+      if (mounted) {
+        setState(() {
+          _preparingFiles = false;
+          _preparingFileNames = const [];
+          _error = tkL10n(context).photoOverTenMb;
+        });
+        _showToast(_error!, isError: true);
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Could not read captured scanner photo: $error\n$stackTrace');
       if (mounted) {
         setState(() => _preparingFiles = false);
         await _recordOutcome('error', photo.name);
@@ -399,7 +397,8 @@ class _ScannerViewState extends State<ScannerView> {
         if (!mounted) return;
         _showToast(tkL10n(context).cameraCaptureCanceled);
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Scanner camera failed: $error\n$stackTrace');
       if (mounted) {
         final denied = _isPermissionDenied(error);
         setState(
@@ -510,11 +509,11 @@ class _ScannerViewState extends State<ScannerView> {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
+    SharedPreferences? preferences;
+    String? pendingAction;
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final pendingAction = preferences.getString(
-        scannerPendingExternalActionKey,
-      );
+      preferences = await SharedPreferences.getInstance();
+      pendingAction = preferences.getString(scannerPendingExternalActionKey);
       final lostData = await _imagePicker.retrieveLostData();
       final files =
           lostData.files ??
@@ -523,9 +522,6 @@ class _ScannerViewState extends State<ScannerView> {
         for (final file in files) {
           await _useCapturedPhoto(file);
         }
-      } else if (lostData.exception != null && mounted) {
-        setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
-        _showToast(_error!, isError: true);
       } else if (pendingAction == 'file' && mounted) {
         setState(() => _error = tkL10n(context).couldNotOpenFiles);
         _showToast(_error!, isError: true);
@@ -533,13 +529,30 @@ class _ScannerViewState extends State<ScannerView> {
         setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
         _showToast(_error!, isError: true);
       }
-      await preferences.remove(scannerPendingExternalActionKey);
-    } catch (_) {
-      final preferences = await SharedPreferences.getInstance();
-      await preferences.remove(scannerPendingExternalActionKey);
-      if (mounted) {
-        setState(() => _error = tkL10n(context).previousCameraPhotoNotRestored);
+      if (lostData.exception != null) {
+        debugPrint(
+          'Could not recover scanner camera photo: ${lostData.exception}',
+        );
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Scanner picker recovery failed: $error\n$stackTrace');
+      if (mounted && pendingAction != null) {
+        setState(() {
+          _error = pendingAction == 'file'
+              ? tkL10n(context).couldNotOpenFiles
+              : tkL10n(context).previousCameraPhotoNotRestored;
+        });
         _showToast(_error!, isError: true);
+      }
+    } finally {
+      if (preferences != null) {
+        try {
+          await preferences.remove(scannerPendingExternalActionKey);
+        } catch (error, stackTrace) {
+          debugPrint(
+            'Could not clear scanner picker marker: $error\n$stackTrace',
+          );
+        }
       }
     }
   }
