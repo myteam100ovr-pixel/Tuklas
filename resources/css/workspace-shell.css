@@ -1,40 +1,46 @@
 /* Shared signed-in design system. Public pages retain their own theme. */
 body.tk-workspace {
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-2: #f7f7f8;
-    --ink: #0d0d0f;
-    --ink-2: #3a3a44;
-    --muted: #7a7a86;
-    --line: #ebebee;
-    --violet: #5b17ff;
-    --pink: #f55ba8;
-    --deep: #4510b9;
-    --gray: #f7f7f8;
-    --shadow: 0 3px 14px rgb(20 10 60 / .04);
-    --pad: clamp(1rem, 1.6vw, 2rem);
-    padding-left: 238px;
-}
-html:not([data-theme="dark"]) body.tk-workspace {
-    --bg: #f8f7fc;
-    --surface-2: #f5f2fb;
-    --ink-2: #393449;
-    --muted: #625d70;
-    --line: #e6e1ee;
-    --shadow: 0 2px 4px rgb(35 19 75 / .03), 0 12px 28px rgb(35 19 75 / .05);
-}
-[data-theme="dark"] body.tk-workspace {
-    --bg: #0e0e13;
-    --surface: #16161e;
-    --surface-2: #181822;
-    --ink: #f4f3fa;
-    --ink-2: #d4d2e2;
-    --muted: #9b98ad;
-    --line: #262635;
+    --bg: #0d0c11;
+    --surface: #131218;
+    --surface-2: #16151d;
+    --ink: #f8f7fb;
+    --ink-2: #d7d4e2;
+    --muted: #9e9ab0;
+    --line: #262433;
+    --input-surface: #111017;
+    --input-line: #2a2838;
     --violet: #8b5cf6;
     --pink: #f55ba8;
     --deep: #8b5cf6;
-    --gray: #16161e;
+    --gray: #16151d;
+    --shadow: 0 12px 32px rgb(0 0 0 / .24);
+    --pad: clamp(1rem, 1.6vw, 2rem);
+    padding-left: 238px;
+}
+html[data-theme="light"] body.tk-workspace {
+    --bg: #f8f7fc;
+    --surface: #ffffff;
+    --surface-2: #f5f2fb;
+    --ink: #17151d;
+    --ink-2: #393449;
+    --muted: #625d70;
+    --line: #e6e1ee;
+    --input-surface: #f5f2fb;
+    --input-line: #e6e1ee;
+    --shadow: 0 2px 4px rgb(35 19 75 / .03), 0 12px 28px rgb(35 19 75 / .05);
+}
+[data-theme="dark"] body.tk-workspace {
+    --bg: #0d0c11;
+    --surface: #131218;
+    --surface-2: #16151d;
+    --ink: #f8f7fb;
+    --ink-2: #d7d4e2;
+    --muted: #9e9ab0;
+    --line: #262433;
+    --violet: #8b5cf6;
+    --pink: #f55ba8;
+    --deep: #8b5cf6;
+    --gray: #16151d;
 }
 .tk-workspace .tk-sidebar { position:fixed; inset:0 auto 0 0; width:238px; z-index:45; display:flex; flex-direction:column; padding:32px 18px 20px; background:var(--surface); border-right:1px solid var(--line); overflow-y:auto; }
 .tk-workspace .tk-brand { display:flex; align-items:center; gap:9px; padding:0 13px; font-size:1.8rem; letter-spacing:-.075em; }
@@ -57,7 +63,7 @@ html:not([data-theme="dark"]) body.tk-workspace {
 .tk-workspace .tk-tabs { margin-bottom:32px; }
 .tk-sidebar-role { display:flex; align-items:center; gap:9px; padding:12px 14px 0; border-top:1px solid var(--line); color:var(--ink-2); font-size:.72rem; }
 .tk-status-dot { width:7px; height:7px; background:var(--violet); border-radius:50%; }
-.tk-workspace .tk-head { display:flex; justify-content:space-between; min-height:78px; padding:16px var(--pad); background:var(--surface); border-bottom:1px solid var(--line); backdrop-filter:none; }
+.tk-workspace .tk-head { display:flex; justify-content:space-between; min-height:64px; padding:12px var(--pad); background:var(--surface); border-bottom:1px solid var(--line); backdrop-filter:none; }
 .tk-context { display:flex; align-items:center; gap:12px; font-size:.76rem; color:var(--muted); }
 .tk-context strong { color:var(--ink); font-weight:500; }
 .tk-account-identity { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:2px; min-width:0; max-width:180px; margin-right:10px; }
@@ -70,12 +76,12 @@ html:not([data-theme="dark"]) body.tk-workspace {
 .tk-admin-page-tab { display:inline-flex; min-height:42px; flex:0 0 auto; align-items:center; padding:0 .18rem; border-bottom:2px solid transparent; color:var(--ink-2); font-size:.8rem; white-space:nowrap; transition:border-color .18s,color .18s; }
 .tk-admin-page-tab:hover,.tk-admin-page-tab:focus-visible { color:var(--violet); }
 .tk-admin-page-tab.is-active { border-bottom-color:var(--violet); color:var(--violet); font-weight:600; }
-.tk-admin-chat-button { position:fixed; right:clamp(1rem,2.2vw,2rem); bottom:max(1rem,env(safe-area-inset-bottom)); z-index:60; display:flex; min-height:46px; align-items:center; justify-content:center; gap:9px; padding:0 17px; border:1px solid color-mix(in srgb,var(--violet) 65%,transparent); border-radius:999px; color:#fff; background:#5b17ff; box-shadow:0 8px 24px rgb(42 20 90 / .24); font-size:.78rem; font-weight:600; transition:transform .18s,box-shadow .18s; }
+.tk-admin-chat-button { position:fixed; right:clamp(1rem,2.2vw,2rem); bottom:max(1rem,env(safe-area-inset-bottom)); z-index:60; display:flex; min-height:46px; align-items:center; justify-content:center; gap:9px; padding:0 17px; border:1px solid color-mix(in srgb,var(--violet) 65%,transparent); border-radius:999px; color:#fff; background:#7c3aed; box-shadow:0 8px 24px rgb(42 20 90 / .24); font-size:.78rem; font-weight:600; transition:transform .18s,box-shadow .18s; }
 .tk-admin-chat-button:hover,.tk-admin-chat-button:focus-visible { color:#fff; transform:translateY(-2px); box-shadow:0 12px 28px rgb(42 20 90 / .3); }
 .tk-admin-chat-button .ic { width:17px; height:17px; }
 .tk-skip { position:fixed; top:-80px; left:16px; padding:12px 20px; z-index:100; background:var(--surface); color:var(--ink); border:2px solid var(--violet); border-radius:8px; }
 .tk-skip:focus { top:12px; }
-.tk-workspace .btn-primary { background:#5b17ff; color:#fff; }
+.tk-workspace .btn-primary { background:#7c3aed; color:#fff; }
 .tk-workspace .card,.tk-workspace .career-chat { border-radius:12px; box-shadow:var(--shadow); }
 .tk-workspace .suite-page { padding-top:0; }
 .workspace-get-started { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:center; gap:1.5rem; padding:1.35rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
@@ -109,8 +115,8 @@ html:not([data-theme="dark"]) body.tk-workspace {
 .tk-workspace .assessment-page { width:100%; max-width:none; margin:0; }
 .tk-workspace .bar { background:var(--violet); border-radius:4px 4px 0 0; }
 .tk-workspace .task-meta { color:var(--violet); }
-.tk-workspace .career-chat__send,.tk-workspace .career-chat__message.is-user { background:#5b17ff; color:#fff; }
-.tk-workspace .document-scanner__submit { background:#5b17ff; color:#fff; }
+.tk-workspace .career-chat__send,.tk-workspace .career-chat__message.is-user { background:#7c3aed; color:#fff; }
+.tk-workspace .document-scanner__submit { background:#7c3aed; color:#fff; }
 .tk-workspace .tbl-t th { padding:12px; background:var(--surface-2); font-weight:500; }
 .tk-workspace .tbl-t td { padding:15px 12px; }
 .tk-workspace h1,.tk-workspace h2,.tk-workspace h3,.tk-workspace h4 { font-family:'DM Sans',var(--font); }

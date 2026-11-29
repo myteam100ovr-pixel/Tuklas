@@ -12,19 +12,12 @@
             ['label' => 'Declined', 'value' => 'declined', 'count' => 'declined'],
         ])
         @php($activeStatus = request('status'))
+        @php($statusPills = collect($statusTabs)->map(function (array $tab) use ($applicationCounts, $activeStatus): array { $query = request()->except(['status', 'page']); if ($tab['value']) { $query['status'] = $tab['value']; } return ['label' => $tab['label'], 'href' => route('applications.index', $query), 'count' => $applicationCounts[$tab['count']], 'active' => $activeStatus === $tab['value']]; })->all())
 
         <div class="training-applications-toolbar flex flex-wrap items-center justify-between gap-3 mb-6">
-            <nav class="training-applications-status-tabs" aria-label="Filter by application status">
-                @foreach ($statusTabs as $tab)
-                    @php($tabQuery = request()->except(['status', 'page']))
-                    @if ($tab['value'])@php($tabQuery['status'] = $tab['value'])@endif
-                    <a class="training-applications-status-tab {{ $activeStatus === $tab['value'] ? 'is-active' : '' }}" href="{{ route('applications.index', $tabQuery) }}" @if ($activeStatus === $tab['value']) aria-current="page" @endif>
-                        {{ $tab['label'] }} <span>{{ $applicationCounts[$tab['count']] }}</span>
-                    </a>
-                @endforeach
-            </nav>
+            <x-ui.status-pills :pills="$statusPills" label="Filter by application status" class="training-applications-status-tabs" />
 
-            <form class="training-applications-filters" method="GET" action="{{ route('applications.index') }}">
+            <x-ui.filter-bar class="training-applications-filters" action="{{ route('applications.index') }}">
                 @if ($activeStatus)<input type="hidden" name="status" value="{{ $activeStatus }}">@endif
                 <label>Search trainee or course
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="Name or qualification">
@@ -49,16 +42,12 @@
                     <button type="submit">Apply filters</button>
                     <a href="{{ route('applications.index') }}">Reset filters</a>
                 </div>
-            </form>
+            </x-ui.filter-bar>
         </div>
 
         <div class="training-applications-grid grid grid-cols-1 md:grid-cols-2 gap-4">
             @forelse ($applications as $application)
-                <article class="operations-card training-application-card p-5 rounded-xl flex flex-col justify-between gap-3">
-                    <header class="training-application-card__header">
-                        <h2>{{ $application->program->title }}</h2>
-                        <span class="operations-status training-application-status training-application-status--{{ $application->status }}">{{ ucfirst($application->status) }}</span>
-                    </header>
+                <x-ui.record-card :title="$application->program->title" :status="ucfirst($application->status)" :status-tone="$application->status === 'accepted' ? 'good' : ($application->status === 'declined' ? 'bad' : 'warn')" class="operations-card training-application-card p-5 rounded-xl flex flex-col justify-between gap-3">
 
                     <div class="training-application-card__body">
                         <p><strong>Trainee:</strong> {{ $application->user->name }}</p>
@@ -69,7 +58,7 @@
                         @endif
                     </div>
 
-                    <footer class="training-application-card__footer">
+                    <x-slot:actions><div class="training-application-card__footer">
                         @if (auth()->user()->hasRole(\App\Enums\Role::Youth) && $application->status === 'pending')
                             <form method="POST" action="{{ route('applications.destroy', $application) }}">
                                 @csrf
@@ -155,8 +144,8 @@
                                 </details>
                             @endif
                         @endif
-                    </footer>
-                </article>
+                    </div></x-slot:actions>
+                </x-ui.record-card>
             @empty
                 <p class="operations-empty">
                     @if (request()->hasAny(['status', 'q', 'center', 'course']))

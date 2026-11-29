@@ -5,10 +5,9 @@
     @endphp
     <div class="workspace" id="overview">
         <div class="workspace-main">
-            <header class="workspace-heading">
-                <div><p class="workspace-eyebrow">{{ __('YOUR WORKSPACE, AT A GLANCE') }}</p><h1>{{ $title }}</h1><p class="workspace-heading-description">{{ $isYouth ? 'Your skills, your progress, and what comes next.' : 'A clear view of your community and the work ahead.' }}</p></div>
-                <span class="workspace-date">{{ now()->timezone('Asia/Manila')->format('l, M j') }}</span>
-            </header>
+            <x-ui.page-header eyebrow="YOUR WORKSPACE, AT A GLANCE" :title="$title" :subtitle="$isYouth ? 'Your skills, your progress, and what comes next.' : 'A clear view of your community and the work ahead.'" class="workspace-heading">
+                <x-slot:actions><span class="workspace-date">{{ now()->timezone('Asia/Manila')->format('l, M j') }}</span></x-slot:actions>
+            </x-ui.page-header>
             <section class="workspace-get-started" aria-labelledby="workspace-get-started-title">
                 <div><p class="workspace-eyebrow">{{ __('START HERE') }}</p><h2 id="workspace-get-started-title">{{ __('What do you want to do?') }}</h2><p>{{ __('Choose one task. You can come back to this page at any time.') }}</p></div>
                 <div class="workspace-get-started__links">

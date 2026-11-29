@@ -115,11 +115,7 @@
 
     <main class="tk-main pb-24" id="main-content" tabindex="-1">
         @if (!$assessmentRequired && $isGroupedWorkspace && $adminPageTabs)
-            <nav class="tk-admin-page-tabs" aria-label="{{ __($navCurrentLabel) }} pages">
-                @foreach ($adminPageTabs as $tab)
-                    <a class="tk-admin-page-tab {{ $tab['active'] ? 'is-active' : '' }}" href="{{ $tab['href'] }}" @if ($tab['active']) aria-current="page" @endif>{{ __($tab['label']) }}</a>
-                @endforeach
-            </nav>
+            <x-ui.sub-tabs :tabs="$adminPageTabs" :label="__($navCurrentLabel).' pages'" />
         @endif
         {{ $slot }}
     </main>

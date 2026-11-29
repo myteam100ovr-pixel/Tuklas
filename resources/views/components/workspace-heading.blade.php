@@ -1,5 +1,7 @@
 @props(['eyebrow', 'title', 'description'])
-<header class="suite-heading">
-    <div><p class="workspace-eyebrow">{{ $eyebrow }}</p><h1>{{ $title }}<span>.</span></h1><p class="suite-description">{{ $description }}</p></div>
-    <div class="suite-heading-art" aria-hidden="true">✳</div>
-</header>
+
+<x-ui.page-header :$eyebrow :$title :subtitle="$description" {{ $attributes }}>
+    @isset($actions)
+        <x-slot:actions>{{ $actions }}</x-slot:actions>
+    @endisset
+</x-ui.page-header>

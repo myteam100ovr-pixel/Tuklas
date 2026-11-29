@@ -16,10 +16,6 @@ document.addEventListener('click', (e) => {
     apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
 });
 
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (!stored()) apply(e.matches ? 'dark' : 'light', false);
-});
-
 document.addEventListener('change', (event) => {
     if (!event.target.matches('[data-reduce-motion-toggle]')) return;
     const enabled = event.target.checked;
