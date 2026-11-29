@@ -12,6 +12,7 @@
 @import '@fontsource/dm-sans/500.css';
 @import '@fontsource/dm-sans/600.css';
 @import './tesda-directory.css';
+@import './filter-controls.css';
 
 .users-form__strength[data-strength="empty"] .users-form__strength-heading strong { color:var(--muted); }
 .users-form__strength[data-strength="empty"] .users-form__strength-track span { width:0; }

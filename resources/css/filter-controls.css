@@ -1,0 +1,264 @@
+/* Shared search and filter controls, following the workspace toolbar pattern. */
+:where(.operations-page, .tesda-directory, .qualification-catalog, .messages-page) {
+    --filter-control-height: 2.55rem;
+    --filter-control-radius: .7rem;
+}
+
+:where(.operations-search, .training-applications-toolbar, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) {
+    min-width: 0;
+}
+
+.operations-search {
+    width: 100%;
+    padding: clamp(.8rem, 1.5vw, 1rem);
+    border-radius: .9rem;
+}
+
+.operations-search__controls {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) auto auto;
+    align-items: end;
+    gap: .6rem;
+}
+
+.operations-search__controls input,
+.training-applications-filters :is(input, select),
+.qualification-filters :is(input, select),
+.tesda-provider-tools input,
+.tesda-center-filter select,
+.messages-page input[type='search'] {
+    min-width: 0;
+    min-height: var(--filter-control-height);
+    padding: .65rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--filter-control-radius);
+    background-color: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: .82rem;
+    color-scheme: inherit;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.operations-search__controls input::placeholder,
+.training-applications-filters input::placeholder,
+.qualification-filters input::placeholder,
+.tesda-provider-tools input::placeholder,
+.messages-page input[type='search']::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.operations-search__controls :is(input, button, a),
+.training-applications-filter-actions :is(button, a),
+.tesda-center-filter :is(button, a) {
+    min-height: var(--filter-control-height);
+    border-radius: var(--filter-control-radius);
+}
+
+.operations-search__controls button,
+.training-applications-filter-actions button,
+.tesda-center-filter button {
+    padding: .6rem .95rem;
+    background: var(--violet);
+    border: 1px solid var(--violet);
+    color: #fff;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.operations-search__controls a,
+.training-applications-filter-actions a,
+.tesda-center-filter > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .55rem .85rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--violet);
+    font-size: .78rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.operations-search__controls :is(button, a):hover,
+.training-applications-filter-actions :is(button, a):hover,
+.tesda-center-filter :is(button, a):hover {
+    border-color: var(--violet);
+    filter: brightness(1.08);
+}
+
+.training-applications-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: .8rem;
+}
+
+.training-applications-status-tabs {
+    min-width: 0;
+    overflow-x: auto;
+    padding: .1rem .05rem .25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+.training-applications-status-tab {
+    min-height: 2.25rem;
+    padding: .45rem .75rem;
+    background: var(--surface);
+    transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+}
+
+.training-applications-status-tab.is-active {
+    border-color: var(--violet);
+    background: color-mix(in srgb, var(--violet) 10%, var(--surface));
+    color: var(--violet);
+}
+
+.training-applications-filters {
+    grid-template-columns: minmax(12rem, 1.5fr) repeat(2, minmax(9rem, 1fr)) auto;
+    gap: .6rem;
+    padding-top: .1rem;
+}
+
+.training-applications-filters label,
+.qualification-filters label,
+.tesda-provider-tools label,
+.tesda-center-filter label,
+.operations-search > label {
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: .72rem;
+    font-weight: 650;
+}
+
+.training-applications-filter-actions {
+    flex-wrap: wrap;
+}
+
+.qualification-filters {
+    grid-template-columns: minmax(14rem, 1.6fr) repeat(2, minmax(9rem, 1fr));
+    align-items: end;
+    gap: .7rem;
+    padding: 1rem;
+    margin: 1rem 0 .8rem;
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    background: var(--surface);
+}
+
+.qualification-filters label { gap: .4rem; }
+
+.tesda-provider-tools {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .45rem .7rem;
+    margin: 1rem 0 .8rem;
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    background: var(--surface);
+}
+
+.tesda-provider-tools label { grid-column: 1 / -1; }
+.tesda-provider-tools p { margin: 0; font-size: .75rem; }
+
+.tesda-center-filter {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(12rem, 1fr) auto auto;
+    align-items: end;
+    gap: .6rem;
+    padding: .85rem;
+    margin: 1rem 0 .8rem;
+    border-radius: .9rem;
+}
+
+.tesda-center-filter label { grid-column: 1 / -1; }
+.tesda-center-filter select { grid-column: 1; }
+
+.messages-page input[type='search'] {
+    flex: 1 1 12rem;
+}
+
+:where(.operations-search, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter, .messages-page) :is(input, select, button, a):focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 18%, transparent);
+}
+
+@media (max-width: 760px) {
+    .operations-search__controls {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .operations-search__controls input { grid-column: 1 / -1; }
+    .operations-search__controls :is(button, a) { min-width: 6rem; }
+
+    .training-applications-filters,
+    .qualification-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .training-applications-filters > label:first-of-type,
+    .qualification-filters > label:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .tesda-provider-tools,
+    .tesda-center-filter {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tesda-provider-tools input,
+    .tesda-center-filter select { grid-column: 1 / -1; }
+
+    .tesda-provider-tools p {
+        grid-column: 1 / -1;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 520px) {
+    .operations-search__controls,
+    .training-applications-filters,
+    .qualification-filters,
+    .tesda-provider-tools,
+    .tesda-center-filter {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .operations-search__controls input,
+    .training-applications-filters > label:first-of-type,
+    .qualification-filters > label:first-child,
+    .tesda-provider-tools input,
+    .tesda-center-filter select,
+    .tesda-provider-tools p {
+        grid-column: 1;
+    }
+
+    .training-applications-filter-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .training-applications-filter-actions :is(button, a),
+    .tesda-center-filter :is(button, a),
+    .operations-search__controls :is(button, a) {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .operations-search__controls :is(input, button, a),
+    .training-applications-status-tab {
+        transition: none;
+    }
+}
