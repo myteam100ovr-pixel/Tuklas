@@ -1,0 +1,213 @@
+/* Tuklas application-wide presentation layer. Keep pages on the shared shell and tokens. */
+:root {
+    --tk-canvas: #0d0c11;
+    --tk-surface: #131218;
+    --tk-card: #16151d;
+    --tk-input: #111017;
+    --tk-line: #262433;
+    --tk-input-line: #2a2838;
+    --tk-violet: #8b5cf6;
+    --tk-violet-soft: #211b36;
+    --tk-violet-ink: #c4b5fd;
+    --tk-text: #f8f7fb;
+    --tk-secondary: #d7d4e2;
+    --tk-muted: #9e9ab0;
+}
+
+html[data-theme='light'] {
+    --tk-canvas: #f8f7fc;
+    --tk-surface: #fff;
+    --tk-card: #fff;
+    --tk-input: #f5f2fb;
+    --tk-line: #e6e1ee;
+    --tk-input-line: #e0dae9;
+    --tk-violet: #6d28d9;
+    --tk-violet-soft: #f0eafd;
+    --tk-violet-ink: #5b21b6;
+    --tk-text: #17151d;
+    --tk-secondary: #393449;
+    --tk-muted: #625d70;
+}
+
+html { color-scheme: dark; background: var(--tk-canvas); }
+html[data-theme='light'] { color-scheme: light; }
+body.tk-body { min-width: 320px; background: var(--tk-canvas); color: var(--tk-text); }
+
+/* All signed-in screens, including older dashboard and operation templates. */
+body.tk-workspace {
+    --bg: var(--tk-canvas);
+    --surface: var(--tk-surface);
+    --surface-2: var(--tk-card);
+    --ink: var(--tk-text);
+    --ink-2: var(--tk-secondary);
+    --muted: var(--tk-muted);
+    --line: var(--tk-line);
+    --input-surface: var(--tk-input);
+    --input-line: var(--tk-input-line);
+    --violet: var(--tk-violet);
+    --deep: var(--tk-violet);
+    --role-accent: var(--tk-violet);
+    --role-accent-soft: var(--tk-violet-soft);
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: clip;
+    background: var(--tk-canvas);
+    color: var(--tk-text);
+}
+
+.tk-workspace .tk-sidebar,
+.tk-workspace .tk-head { background: var(--tk-surface); border-color: var(--tk-line); }
+.tk-workspace .tk-sidebar { width: 240px; }
+.tk-workspace .tk-main { padding-inline: clamp(1rem, 2vw, 2rem); }
+.tk-workspace :where(.suite-page, .operations-page, .workspace, .assessment-page, .tesda-main, .scanner-page, .messages-page, .patch-notes-page) {
+    width: 100%; max-width: none; min-width: 0; margin-inline: 0;
+}
+.tk-workspace :where(.suite-page, .operations-page, .workspace, .assessment-page) { gap: clamp(1rem, 1.6vw, 1.5rem); }
+.tk-workspace :where(.suite-heading, .workspace-heading, .operations-heading, .tesda-intro) {
+    min-width: 0; border-color: var(--tk-line); color: var(--tk-text);
+}
+.tk-workspace :where(.suite-heading h1, .workspace-heading h1, .operations-heading h1, .tesda-intro h1, .assessment-page h1) {
+    color: var(--tk-text); font-weight: 650; letter-spacing: -.045em; text-wrap: balance;
+}
+.tk-workspace :where(.suite-heading h1 > span, .workspace-heading h1 > span) { color: var(--tk-violet); }
+.tk-workspace :where(.workspace-eyebrow, .suite-heading .workspace-eyebrow, .tesda-eyebrow, .assessment-kicker) {
+    color: var(--tk-violet-ink); font-size: .68rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase;
+}
+.tk-workspace :where(.suite-description, .workspace-description, .tesda-intro > p, .operations-page__intro, .assessment-page > p) { color: var(--tk-muted); line-height: 1.65; }
+
+/* Shared cards, data panels, and empty states. */
+.tk-workspace :where(.card, .workspace-panel, .workspace-focus, .workspace-get-started, .operations-card,
+    .workspace-stats article, .workspace-sections article, .workspace-columns > *, .tesda-section,
+    .tesda-resource, .tesda-level-group, .tesda-provider-card, .qualification-catalog, .qualification-card,
+    .trainer-courses__card, .trainer-courses__empty, .trainer-courses__form, .suite-note, .suite-process li,
+    .patch-notes-card, .ui-record-card, .recommendation-person, .recommendation-card__job,
+    .role-dashboard__summary-card, .role-dashboard__panel, .role-dashboard__card, .role-dashboard__action) {
+    min-width: 0;
+    border: 1px solid var(--tk-line);
+    border-radius: 14px;
+    background: var(--tk-card);
+    color: var(--tk-text);
+    box-shadow: none;
+}
+.tk-workspace :where(.operations-card, .workspace-panel, .workspace-focus, .workspace-get-started,
+    .tesda-section, .tesda-resource, .qualification-card, .trainer-courses__card, .ui-record-card) {
+    padding: clamp(1rem, 1.8vw, 1.35rem);
+}
+.tk-workspace :where(.operations-card, .workspace-panel, .workspace-focus, .workspace-get-started,
+    .tesda-section, .tesda-resource, .qualification-card, .trainer-courses__card, .ui-record-card) :where(h2,h3,h4,strong) { color: var(--tk-text); }
+.tk-workspace :where(.operations-card, .workspace-panel, .workspace-focus, .workspace-get-started,
+    .tesda-section, .tesda-resource, .qualification-card, .trainer-courses__card, .ui-record-card) :where(p,small,figcaption) { color: var(--tk-secondary); }
+.tk-workspace :where(.empty, .qualification-empty, .tesda-empty, .workspace-empty, .role-dashboard__empty-state) {
+    border-color: var(--tk-line); border-radius: 12px; background: var(--tk-card); color: var(--tk-muted);
+}
+.tk-workspace :where(.workspace-stats, .workspace-sections, .workspace-columns, .operations-grid, .qualification-grid,
+    .scholarship-applications, .training-applications-grid, .job-opportunities-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: stretch; gap: 1rem;
+}
+.tk-workspace :where(.workspace-stats article, .workspace-focus, .workspace-get-started, .workspace-panel) { height: 100%; }
+
+/* Data tables and search/filter forms use the same input and panel styling. */
+.tk-workspace :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+    max-width: 100%; min-width: 0; border: 1px solid var(--tk-input-line); border-radius: 9px;
+    background-color: var(--tk-input); color: var(--tk-text); font: inherit;
+}
+.tk-workspace :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea):focus-visible {
+    border-color: var(--tk-violet); outline: 2px solid color-mix(in srgb, var(--tk-violet) 42%, transparent); outline-offset: 1px;
+}
+.tk-workspace :where(input, textarea)::placeholder { color: var(--tk-muted); opacity: 1; }
+.tk-workspace select { color-scheme: dark; }
+html[data-theme='light'] .tk-workspace select { color-scheme: light; }
+.tk-workspace select option, .tk-workspace select optgroup { color: var(--tk-text); background: var(--tk-card); }
+.tk-workspace :where(.ui-filter-bar, .operations-filters, .qualification-filters, .workspace-filters, .users-directory__toolbar) {
+    min-width: 0; align-items: end; gap: .75rem; padding: 1rem; border: 1px solid var(--tk-line); border-radius: 14px; background: var(--tk-surface);
+}
+.tk-workspace :where(.tbl-wrap, .table-wrap, .overflow-x-auto) { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-color: var(--tk-line); }
+.tk-workspace :where(.tbl-t, table) { color: var(--tk-text); }
+.tk-workspace :where(.tbl-t th, table thead) { color: var(--tk-muted); background: var(--tk-surface); }
+.tk-workspace :where(.tbl-t td, .tbl-t th, table td, table th) { border-color: var(--tk-line); }
+.tk-workspace :where(.tbl-t tr:hover, table tbody tr:hover) { background: color-mix(in srgb, var(--tk-violet) 6%, var(--tk-card)); }
+
+/* Consistent action hierarchy; existing form actions and routes are unchanged. */
+.tk-workspace :where(.btn-primary, .trainer-courses__primary, .document-scanner__submit, .qualification-choice-form button,
+    .ui-modal__trigger, .tk-admin-chat-button) { border-color: var(--tk-violet); background: #7c3aed; color: #fff; }
+.tk-workspace :where(.btn-ghost, .btn-line, .secondary-button, .workspace-secondary, .tk-pop-item) {
+    border-color: var(--tk-line); background: var(--tk-surface); color: var(--tk-secondary);
+}
+.tk-workspace :where(button, .btn, a.btn, input[type='submit']) { max-width: 100%; }
+.tk-workspace :where(.btn-danger, .danger-button, .scholarship-review-decline, .trainer-courses__card-actions details form button) {
+    border-color: #b42318; background: #b42318; color: #fff;
+}
+.tk-workspace :where(a, button) { text-underline-offset: .18em; }
+.tk-workspace :where(.workspace-primary, .workspace-preference-link, .tesda-manage-link, .suite-note a, .qualification-links a) { color: var(--tk-violet-ink); }
+
+/* Legacy role dashboard is now visually identical to the current workspace. */
+.tk-workspace .role-dashboard {
+    min-height: 0; padding: 0; color: var(--tk-text); background: transparent;
+    --role-accent: var(--tk-violet); --role-accent-soft: var(--tk-violet-soft);
+}
+.tk-workspace .role-dashboard__inner { width: 100%; max-width: none; margin: 0; }
+.tk-workspace .role-dashboard :where(.role-dashboard__brand, .role-dashboard__account, .role-dashboard__heading h1,
+    .role-dashboard__section-heading h2, .role-dashboard__card h3, .role-dashboard__action, .role-dashboard__empty-state h3) { color: var(--tk-text); }
+.tk-workspace .role-dashboard :where(.role-dashboard__role, .role-dashboard__account-copy small,
+    .role-dashboard__heading > p:last-child, .role-dashboard__section-heading p, .role-dashboard__card p,
+    .role-dashboard__summary-card span, .role-dashboard__panel-heading p, .role-dashboard__empty-state p,
+    .role-dashboard__action-copy small) { color: var(--tk-muted); }
+.tk-workspace .role-dashboard :where(.role-dashboard__divider, .role-dashboard__panel-heading) { border-color: var(--tk-line); }
+.tk-workspace .role-dashboard__hero { min-height: 230px; border: 1px solid var(--tk-line); border-radius: 16px; background: radial-gradient(ellipse at 90% 12%, #302052 0, transparent 42%), linear-gradient(120deg, #131218, #211b36); box-shadow: none; }
+.tk-workspace .role-dashboard__summary-card { background: var(--tk-card); }
+.tk-workspace .role-dashboard__panel { background: var(--tk-surface); }
+.tk-workspace .role-dashboard__nav { border: 1px solid var(--tk-line); background: var(--tk-surface); }
+.tk-workspace .role-dashboard__nav a, .tk-workspace .role-dashboard__nav span { color: var(--tk-secondary); }
+.tk-workspace .role-dashboard__nav a:hover { border-color: var(--tk-line); background: var(--tk-card); color: var(--tk-text); }
+.tk-workspace .role-dashboard__nav a.is-active { border-color: color-mix(in srgb, var(--tk-violet) 35%, var(--tk-line)); background: var(--tk-violet-soft); color: var(--tk-violet-ink); }
+.tk-workspace .role-dashboard__plan-label { border-color: var(--tk-line); background: var(--tk-card); color: var(--tk-muted); }
+.tk-workspace .role-dashboard__action { border-bottom-color: var(--tk-line); }
+.tk-workspace .role-dashboard__lower .role-dashboard__empty-state { background: var(--tk-surface); }
+.tk-workspace .min-h-screen:has(.role-dashboard) { background: var(--tk-canvas) !important; }
+
+/* Auth screens use the same tokens while preserving an intentional light theme option. */
+.auth-page { --auth-violet: var(--tk-violet); --auth-purple: var(--tk-violet); --auth-ink: var(--tk-text); --auth-muted: var(--tk-muted); color: var(--tk-text); background: var(--tk-canvas); }
+.auth-form-panel, .auth-legal-dialog, .auth-legal-dialog-header, .auth-legal-dialog-footer,
+.auth-legal-dialog-content.legal-document { color: var(--tk-text); border-color: var(--tk-line); background: var(--tk-surface); }
+.auth-form-wrap { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--tk-line); border-radius: 18px; background: var(--tk-card); box-shadow: 0 18px 50px rgb(0 0 0 / .18); }
+.auth-label, .auth-label label, .auth-heading h2, .auth-legal-dialog-header h2 { color: var(--tk-text); }
+.auth-heading > p:last-child, .auth-field-help, .auth-back, .auth-switch, .auth-remember, .auth-terms { color: var(--tk-muted); }
+.auth-input, .auth-social-button, .auth-select { color: var(--tk-text) !important; border-color: var(--tk-input-line) !important; background-color: var(--tk-input) !important; }
+.auth-input::placeholder { color: var(--tk-muted); }
+.auth-divider::before, .auth-divider::after, .auth-policy-links { border-color: var(--tk-line); }
+.auth-social-button { color: var(--tk-secondary); }
+.auth-select option, .auth-select optgroup { color: var(--tk-text); background: var(--tk-card); }
+.auth-policy-links a, .auth-terms a, .auth-inline-link, .auth-switch a, .auth-legal-dialog-footer a { color: var(--tk-violet-ink); }
+.auth-legal-dialog-close { color: var(--tk-secondary); background: var(--tk-card); }
+.auth-legal-dialog-footer button, .auth-submit { background: #7c3aed; color: #fff; }
+html[data-theme='light'] .auth-page { --auth-ink: var(--tk-text); }
+html[data-theme='light'] .auth-form-panel, html[data-theme='light'] .auth-form-wrap,
+html[data-theme='light'] .auth-legal-dialog, html[data-theme='light'] .auth-legal-dialog-header,
+html[data-theme='light'] .auth-legal-dialog-footer, html[data-theme='light'] .auth-legal-dialog-content.legal-document { background: var(--tk-surface); color: var(--tk-text); }
+
+/* Responsive balance across dashboard, forms, cards, tables, and small monitors. */
+@media (max-width: 1100px) {
+    .tk-workspace .tk-main { padding-inline: clamp(.9rem, 2.4vw, 1.5rem); }
+    .tk-workspace :where(.suite-split, .workspace-columns, .suite-profile-layout) { grid-template-columns: minmax(0, 1fr); }
+    .tk-workspace :where(.suite-aside, .suite-profile-summary) { position: static; }
+}
+@media (max-width: 760px) {
+    .tk-workspace { padding-left: 0; }
+    .tk-workspace .tk-sidebar { position: relative; width: 100%; padding: 18px 16px 0; border-right: 0; border-bottom: 1px solid var(--tk-line); overflow: visible; }
+    .tk-workspace .tk-brand { padding-inline: 2px; font-size: 1.5rem; }
+    .tk-workspace .tk-tabs--workspace { flex-direction: row; overflow-x: auto; margin: 18px 0 0; gap: 4px; padding-bottom: 8px; }
+    .tk-workspace .tk-tabs--workspace .tk-tab { flex: 0 0 auto; min-height: 42px; padding: 10px 12px; font-size: .75rem; }
+    .tk-workspace .tk-sidebar > .tk-nav-caption, .tk-workspace .tk-sidebar-guide, .tk-workspace .tk-sidebar-role { display: none; }
+    .tk-workspace .tk-head { position: sticky; top: 0; z-index: 40; min-height: 58px; padding: .65rem 1rem; }
+    .tk-workspace .tk-main { padding: 1rem 1rem 6rem; }
+    .tk-workspace :where(.suite-heading, .tesda-section-heading, .trainer-courses__toolbar, .trainer-courses__section-heading) { align-items: flex-start; flex-direction: column; gap: .75rem; }
+    .tk-workspace :where(.suite-process, .suite-scanner .document-scanner__workspace, .suite-scanner .document-scanner__intro,
+        .suite-aside, .role-dashboard__workspace-grid, .role-dashboard__summary, .qualification-grid) { grid-template-columns: minmax(0, 1fr); }
+    .tk-workspace :where(.ui-filter-bar, .operations-filters, .qualification-filters, .workspace-filters) { grid-template-columns: minmax(0, 1fr); }
+    .tk-workspace :where(.suite-heading h1, .tesda-intro h1, .role-dashboard__heading h1) { font-size: clamp(1.65rem, 8vw, 2.4rem); }
+    .tk-workspace .role-dashboard__hero { min-height: 0; padding: 1.25rem; }
+    .tk-workspace .role-dashboard__cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

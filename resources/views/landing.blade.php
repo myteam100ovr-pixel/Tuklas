@@ -7,7 +7,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
 
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @include('partials.theme-boot')
+    @vite(['resources/css/landing.css', 'resources/css/system-ui.css', 'resources/js/landing.js'])
 </head>
 <body>
 

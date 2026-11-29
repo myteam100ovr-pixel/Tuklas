@@ -17,7 +17,7 @@
 .workspace-focus-icon .ic { width:24px; height:24px; }
 .workspace-focus h2 { margin:6px 0; font-size:1.2rem; font-weight:500; letter-spacing:-.035em; }
 .workspace-focus p { max-width:560px; font-size:.85rem; line-height:1.7; color:var(--ink-2); }
-.workspace-primary { display:inline-flex; align-items:center; justify-content:center; gap:20px; flex-shrink:0; margin-left:auto; padding:12px 17px; border-radius:7px; background:#5b17ff; color:#fff; font-size:.75rem; font-weight:500; }
+.workspace-primary { display:inline-flex; align-items:center; justify-content:center; gap:20px; flex-shrink:0; margin-left:auto; padding:12px 17px; border-radius:7px; background:#7c3aed; color:#fff; font-size:.75rem; font-weight:500; }
 .workspace-primary:hover { background:#4510b9; }
 .workspace-sections { display:flex; flex-wrap:wrap; gap:8px 24px; padding:0 0 14px; border-bottom:1px solid var(--line); }
 .workspace-sections a { font-size:.74rem; padding:5px 0; color:var(--ink-2); }

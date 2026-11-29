@@ -1,4 +1,4 @@
-.tesda-body { min-height: 100vh; background: #fff; }
+.tesda-body { min-height: 100vh; background: var(--bg); }
 .tesda-main { width: min(100% - (var(--pad) * 2), 1440px); margin: 0 auto; padding: 9rem 0 4rem; }
 body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .tesda-intro { max-width: 760px; padding: clamp(1.5rem, 4vw, 3rem) 0 2rem; }
@@ -15,16 +15,16 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .tesda-empty p { margin-top: .45rem; color: var(--muted); font-size: .85rem; line-height: 1.6; }
 .tesda-empty a, .tesda-resource a { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; color: var(--deep); font-size: .8rem; font-weight: 500; }
 .tesda-resource-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
-.tesda-resource { min-width: 0; padding: 1.15rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+.tesda-resource { min-width: 0; padding: 1.15rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface-2); }
 .tesda-resource h3 { margin-top: .75rem; font-size: 1rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; }
 .tesda-resource p { margin-top: .45rem; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tesda-level-list { display: grid; gap: .9rem; }
-.tesda-level-group { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+.tesda-level-group { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface-2); }
 .tesda-level-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85rem; padding: .95rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--gray); }
 .tesda-level-mark { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; border-radius: .75rem; color: #fff; background: var(--violet); font-size: .85rem; font-weight: 500; }
 .tesda-level-heading p { margin: 0; color: var(--muted); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
 .tesda-level-heading h3 { margin: .12rem 0 0; font-size: 1rem; font-weight: 500; }
-.tesda-level-count { padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: #fff; font-size: .65rem; white-space: nowrap; }
+.tesda-level-count { padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--surface); font-size: .65rem; white-space: nowrap; }
 .tesda-offers { margin: 0; padding: 0; list-style: none; }
 .tesda-offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, auto); align-items: start; gap: 1rem; padding: 1rem 1.1rem; }
 .tesda-offer + .tesda-offer { border-top: 1px solid var(--line); }
@@ -35,7 +35,7 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .tesda-offer-meta small { font-size: .6rem; }
 .tesda-manage-link { display:inline-flex; margin-bottom:1.2rem; color:var(--violet); font-size:.82rem; font-weight:600; }
 .tesda-application-state { color:var(--violet); font-weight:600; }
-.tesda-application-button { padding:.55rem .75rem; border:1px solid var(--violet); border-radius:.55rem; color:#fff; background:#5b17ff; font:inherit; font-size:.72rem; cursor:pointer; }
+.tesda-application-button { padding:.55rem .75rem; border:1px solid var(--violet); border-radius:.55rem; color:#fff; background:#7c3aed; font:inherit; font-size:.72rem; cursor:pointer; }
 .tesda-application-button.is-secondary { color:var(--violet); background:transparent; }
 .tesda-application-button:focus-visible,.tesda-manage-link:focus-visible { outline:2px solid var(--violet); outline-offset:2px; }
 .trainer-courses { display:grid; gap:1.5rem; }
@@ -48,7 +48,7 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .trainer-courses__card-actions details form { position:absolute; right:0; z-index:5; width:min(19rem,80vw); margin-top:.45rem; padding:1rem; border:1px solid var(--line); border-radius:.7rem; background:var(--surface); box-shadow:0 8px 30px #0002; }
 .trainer-courses__card-actions details form p { margin:0 0 .75rem; line-height:1.5; }
 .trainer-courses__card-actions details form button { padding:.65rem .8rem; border:0; border-radius:.55rem; color:#fff; background:#b42318; font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; }
-.trainer-courses__primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.75rem 1rem; border:0; border-radius:.65rem; color:#fff; background:#5b17ff; font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
+.trainer-courses__primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.75rem 1rem; border:0; border-radius:.65rem; color:#fff; background:#7c3aed; font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
 .trainer-courses__section-heading h2 { margin:0; font-size:1.25rem; }
 .trainer-courses__section-heading > span,.trainer-courses__applications > p { color:var(--muted); font-size:.78rem; }
 .trainer-courses__card,.trainer-courses__empty,.trainer-courses__form { margin-top:.8rem; padding:1.25rem; border:1px solid var(--line); border-radius:.9rem; background:var(--surface); }
@@ -75,7 +75,7 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .users-form__strength-heading { display:flex; justify-content:space-between; gap:1rem; color:var(--ink); font-size:.78rem; }
 .users-form__strength-heading strong { color:var(--violet); }
 .users-form__strength-track { height:.35rem; overflow:hidden; border-radius:99px; background:var(--line); }
-.users-form__strength-track span { display:block; width:100%; height:100%; border-radius:inherit; background:#5b17ff; transition:width .18s ease,background-color .18s ease; }
+.users-form__strength-track span { display:block; width:100%; height:100%; border-radius:inherit; background:#7c3aed; transition:width .18s ease,background-color .18s ease; }
 .users-form__strength p,.users-form__strength small { margin:0; color:var(--muted); font-size:.74rem; line-height:1.5; }
 .trainer-courses__form .users-form__strength small { color:var(--muted); }
 .trainer-courses__form .users-form__confirmation-error { color:#b42318; }
@@ -85,7 +85,7 @@ body.tk-body.tesda-body .tesda-main { padding-top: 2rem; padding-bottom: 2rem; }
 .users-form__strength[data-strength="moderate"] .users-form__strength-track span { width:50%; background:#b54708; }
 .users-form__strength[data-strength="good"] .users-form__strength-heading strong { color:#15803d; }
 .users-form__strength[data-strength="good"] .users-form__strength-track span { width:75%; background:#15803d; }
-.users-form__strength[data-strength="secure"] .users-form__strength-track span { width:100%; background:#5b17ff; }
+.users-form__strength[data-strength="secure"] .users-form__strength-track span { width:100%; background:#7c3aed; }
 .trainer-courses__form-actions [data-password-submit]:disabled { opacity:.55; cursor:not-allowed; }
 @media(max-width:600px) { .trainer-courses__toolbar,.trainer-courses__card { align-items:flex-start; flex-direction:column; } .trainer-courses__form-row { grid-template-columns:1fr; } }
 

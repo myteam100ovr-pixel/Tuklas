@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
     @include('partials.theme-boot')
-    @vite(['resources/css/ui.css', 'resources/css/auth.css', 'resources/js/ui.js'])
+    @vite(['resources/css/ui.css', 'resources/css/auth.css', 'resources/css/system-ui.css', 'resources/js/ui.js'])
     @livewireStyles
 </head>
 <body class="tk-body">

@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
     @include('partials.theme-boot')
-    @vite(['resources/css/ui.css', 'resources/css/app.css', 'resources/js/ui.js'])
+    @vite(['resources/css/ui.css', 'resources/css/app.css', 'resources/css/system-ui.css', 'resources/js/ui.js'])
     @if (request()->routeIs('scanner.index', 'tuklasbot.index', 'peso.index', 'admin.dashboard', 'admin.recommendations.index', 'trainer.dashboard', 'youth.dashboard'))
         @vite(['resources/js/app.js'])
     @endif

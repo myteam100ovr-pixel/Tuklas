@@ -41,7 +41,7 @@
 .ui-modal__close { display:grid; width:2.25rem; height:2.25rem; flex:0 0 auto; place-items:center; border:1px solid var(--input-line,var(--line)); border-radius:.55rem; color:var(--ink-2); background:var(--input-surface,var(--surface)); font-size:1.4rem; line-height:1; }
 .ui-modal__content { padding:1.25rem; }
 .suite-heading-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; }
-.tk-workspace .role-dashboard { color:var(--ink); background:var(--bg); }
+.tk-workspace .role-dashboard { --role-accent:var(--violet); --role-accent-soft:color-mix(in srgb,var(--violet) 12%,var(--surface-2)); color:var(--ink); background:var(--bg); }
 .tk-workspace :where(.role-dashboard__summary-card,.role-dashboard__panel,.role-dashboard__card,.role-dashboard__action) { border-color:var(--line); background:var(--surface-2); color:var(--ink); box-shadow:none; }
 .tk-workspace :where(.role-dashboard__panel-heading h2,.role-dashboard__action-copy strong) { color:var(--ink); }
 .tk-workspace :where(.role-dashboard__panel-heading p,.role-dashboard__action-copy small,.role-dashboard__summary-card span) { color:var(--muted); }

@@ -14,7 +14,7 @@
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @include('partials.theme-boot')
-    @vite(['resources/css/landing.css'])
+    @vite(['resources/css/landing.css', 'resources/css/system-ui.css'])
 </head>
 <body class="app-download-body">
     <header class="app-download-nav">

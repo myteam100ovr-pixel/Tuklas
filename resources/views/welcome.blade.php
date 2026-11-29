@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     @include('partials.theme-boot')
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @vite(['resources/css/landing.css', 'resources/css/system-ui.css', 'resources/js/landing.js'])
 </head>
 <body>
 
