@@ -433,3 +433,49 @@ html body :where(select:not([multiple])) {
 html body :where(form[data-training-schedule-form], .trainer-courses__form-row, .operations-editor__form, .scholarship-applications > article.operations-card form, .job-opportunities__list > .operations-card details form, .job-applications-list > .job-application-card form.job-application-card__review, .job-candidate-workflow__decisions) {
     align-items: start;
 }
+
+/* Keep role dashboards and record collections balanced across screen sizes. */
+.tk-workspace :where(.operations-grid, .qualification-grid, .training-applications-grid, .role-dashboard__cards) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1rem;
+}
+.tk-workspace :where(.operations-grid, .qualification-grid, .training-applications-grid, .role-dashboard__cards) > :is(article, .qualification-card, .role-dashboard__card) {
+    min-width: 0;
+    height: 100%;
+}
+
+/* Filter bars align their labels, fields, and actions on a shared baseline. */
+.tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
+    .tesda-provider-tools, .tesda-center-filter, .ui-filter-bar, .users-directory__toolbar, .workspace-filters) {
+    box-sizing: border-box;
+    min-width: 0;
+}
+.tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
+    .tesda-provider-tools, .tesda-center-filter, .ui-filter-bar, .workspace-filters) > label {
+    display: grid;
+    min-width: 0;
+    align-content: end;
+    gap: .4rem;
+}
+.tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
+    .tesda-provider-tools, .tesda-center-filter, .ui-filter-bar, .workspace-filters) :where(input, select, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+.tk-workspace :where(.operations-search__controls, .training-applications-filter-actions) {
+    min-width: 0;
+    align-items: end;
+}
+
+@media (max-width: 1050px) {
+    .tk-workspace :where(.operations-grid, .qualification-grid, .training-applications-grid, .role-dashboard__cards) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .tk-workspace :where(.operations-grid, .qualification-grid, .training-applications-grid, .role-dashboard__cards) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
