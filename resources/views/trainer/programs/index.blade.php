@@ -27,7 +27,7 @@
             @forelse ($programs as $program)
                 <article class="trainer-courses__card">
                     <div>
-                        <span class="trainer-courses__status">{{ ucfirst($program->status) }}</span>
+                        <span class="trainer-courses__status">{{ \Illuminate\Support\Str::headline($program->status) }}</span>
                         <h3>{{ $program->title }}</h3>
                         <p>{{ $program->nc_level ?: 'NC level not set' }} · {{ $program->center?->name ?? 'No center assigned' }} · {{ $program->duration_days ? $program->duration_days.' training days' : 'Duration not specified' }} · Updated {{ $program->updated_at->format('M j, Y') }}</p>
                     </div>

@@ -55,7 +55,7 @@
 .assessment-recommendations { margin:1rem 0 1.5rem; padding:clamp(1.25rem,2.4vw,2rem); border:1px solid var(--line); border-top:3px solid var(--violet); border-radius:18px; background:var(--surface); box-shadow:var(--shadow); scroll-margin-top:100px; }
 .assessment-recommendations > h2 { margin:.4rem 0; color:var(--ink); font-family:'DM Sans',sans-serif; font-size:clamp(1.35rem,2vw,1.8rem); font-weight:500; letter-spacing:-.03em; }
 .assessment-recommendations > p { max-width:850px; color:var(--ink-2); font-size:.85rem; line-height:1.6; }
-.assessment-recommendation-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.25rem; }
+.assessment-recommendation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1.25rem; }
 .assessment-recommendation-card { min-width:0; padding:1rem; border:1px solid var(--line); border-radius:14px; background:var(--surface-2); }
 .assessment-recommendation-card h3 { margin:0 0 .8rem; color:var(--ink); font-size:.95rem; font-weight:600; }
 .assessment-recommendation-item { padding:.75rem 0; border-top:1px solid var(--line); }

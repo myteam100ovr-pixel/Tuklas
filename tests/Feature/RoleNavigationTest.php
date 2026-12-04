@@ -55,6 +55,9 @@ class RoleNavigationTest extends TestCase
         $user->is_active = true;
         $user->email_verified_at = now();
         $user->save();
+        if ($role === Role::Youth) {
+            $this->completeAssessment($user);
+        }
 
         $response = $this->actingAs($user)
             ->get(route($dashboardRoute))
@@ -152,6 +155,7 @@ class RoleNavigationTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
+        $this->completeAssessment($youth);
         $response = $this->actingAs($youth)->get(route('tesda.index'))->assertOk();
         $navigation = $this->workspaceNavigation($response->getContent());
         $pageTabs = $this->workspacePageTabs($response->getContent());
@@ -176,11 +180,16 @@ class RoleNavigationTest extends TestCase
         return $matches[0] ?? '';
     }
 
+    private function completeAssessment(User $user): void
+    {
+        $user->youthProfile()->create(['interests' => ['Agriculture'], 'assessment_preferences' => []]);
+    }
+
     private function workspacePageTabs(string $html): string
     {
         preg_match('/<nav class="tk-admin-page-tabs".*?<\/nav>/s', $html, $matches);
 
-        return $matches[0] ?? '';
+        return preg_replace('/>\s+([^<]+?)\s+</', '>$1<', $matches[0] ?? '') ?? '';
     }
 
     private function workspacePageTabsForRoute(User $user, string $label): string
@@ -202,6 +211,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
 
         DocumentScan::factory()->for($youth)->create([
             'result' => ['job_roles' => ['Community Health Worker']],
@@ -223,6 +233,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
 
         DocumentScan::factory()->for($youth)->create([
             'result' => [
@@ -247,6 +258,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
 
         DocumentScan::factory()->for($youth)->create([
             'result' => ['tesdaRecommendations' => []],
@@ -266,6 +278,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
 
         DocumentScan::factory()->for($youth)->create([
             'result' => [
@@ -301,6 +314,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
 
         DocumentScan::factory()->for($youth)->create([
             'result' => [
@@ -325,6 +339,7 @@ class RoleNavigationTest extends TestCase
         $youth->is_active = true;
         $youth->email_verified_at = now();
         $youth->save();
+        $this->completeAssessment($youth);
         $otherYouth = User::factory()->create();
         $otherYouth->role = Role::Youth;
         $otherYouth->is_active = true;

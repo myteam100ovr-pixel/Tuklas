@@ -369,7 +369,7 @@ textarea.input { resize: vertical; }
 .tk-workspace :where(th, td) { overflow-wrap: anywhere; }
 .tk-workspace :where(input, select, textarea, button) { max-width: 100%; }
 .tk-workspace .tk-main > * { min-width: 0; }
-.tk-workspace select:not([multiple]) {
+select:not([multiple]) {
     appearance: none;
     -webkit-appearance: none;
     padding-right: 2.6rem;

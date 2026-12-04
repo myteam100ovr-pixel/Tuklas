@@ -364,9 +364,10 @@ class ApiClient {
     bool careerSeeker = false,
     String? centerType,
     String? query,
+    int? record,
   }) => _send(
     'GET',
-    '/tesda?page=$page&registered_page=$registeredPage&career_seeker=${careerSeeker ? 1 : 0}${centerType == null ? '' : '&center_type=${Uri.encodeQueryComponent(centerType)}'}${query == null || query.trim().isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query.trim())}'}',
+    '/tesda?page=$page&registered_page=$registeredPage&career_seeker=${careerSeeker ? 1 : 0}${centerType == null ? '' : '&center_type=${Uri.encodeQueryComponent(centerType)}'}${query == null || query.trim().isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query.trim())}'}${record == null ? '' : '&record=$record'}',
     auth: false,
     optionalAuth: true,
   );

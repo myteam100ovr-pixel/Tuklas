@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import '../locale_controller.dart';
+import '../picked_file_loader.dart';
 import '../theme.dart';
 import '../ui.dart';
 
@@ -502,12 +503,44 @@ class _ConversationViewState extends State<_ConversationView>
           'docx',
         ],
         allowMultiple: true,
-        withData: true,
+        withData: false,
+        withReadStream: true,
       );
-      if (result != null && mounted) {
-        _addAttachments(result.files);
+      if (result == null || !mounted) return;
+      final remainingSlots = _maximumAttachmentCount - _attachments.length;
+      if (result.files.length > remainingSlots) {
+        _showAttachmentError(
+          tkL10n(context).attachLimit(_maximumAttachmentCount),
+        );
+        return;
       }
-    } on Exception catch (_) {
+
+      final loadedFiles = <PlatformFile>[];
+      for (final selectedFile in result.files) {
+        try {
+          final file = await loadPickedFile(
+            selectedFile,
+            maximumBytes: _maximumAttachmentBytes,
+          );
+          if (!mounted) return;
+          if (file == null) {
+            _showAttachmentError(
+              tkL10n(context).fileCouldNotRead(selectedFile.name),
+            );
+            return;
+          }
+          loadedFiles.add(file);
+        } on PickedFileTooLargeException {
+          if (!mounted) return;
+          _showAttachmentError(
+            tkL10n(context).attachmentTooLarge(selectedFile.name),
+          );
+          return;
+        }
+      }
+      if (mounted) _addAttachments(loadedFiles);
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Message attachment picker failed: $error\n$stackTrace');
       if (mounted) {
         _showAttachmentError(tkL10n(context).couldNotOpenFiles);
       }

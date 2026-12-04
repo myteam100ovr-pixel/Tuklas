@@ -86,7 +86,7 @@ class NavComposer
         ],
         'programs' => [
             ['Scholarships', 'scholarships.index', ['scholarships.*']],
-            ['TESDA', 'tesda.index', ['tesda.index', 'tesda.choices.*']],
+            ['Courses', 'tesda.index', ['tesda.index', 'tesda.choices.*']],
         ],
         'inbox' => [
             ['Messages', 'messages.index', ['messages.*']],

@@ -170,7 +170,7 @@ class GeminiCareerAssistant
             }
         }
 
-        if ($response === null && $tools !== [] && in_array($lastStatus, [400, 429], true)) {
+        if ($response === null && $tools !== [] && in_array($lastStatus, [400, 429, 500, 502, 503, 504], true)) {
             Log::warning('Gemini chat web tools were unavailable.', [
                 'status' => $lastStatus,
                 'models' => $models,
@@ -184,7 +184,7 @@ class GeminiCareerAssistant
                 default => __('api.chat.sources_unavailable', [], SupportedLocale::normalize($locale)),
             };
 
-            return ['reply' => $reply, 'sources' => []];
+            return ['reply' => $reply.$this->catalogFallback($messages, $systemContext), 'sources' => []];
         }
 
         if ($response === null) {
@@ -227,6 +227,13 @@ class GeminiCareerAssistant
             ->values()
             ->all();
 
+        if ($tools !== [] && $sources === []) {
+            $notice = $urlsToFetch !== []
+                ? __('api.chat.page_unavailable', [], SupportedLocale::normalize($locale))
+                : __('api.chat.sources_unavailable', [], SupportedLocale::normalize($locale));
+            $reply = $notice.$this->catalogFallback($messages, $systemContext);
+        }
+
         return [
             'reply' => trim($reply),
             'sources' => $sources,
@@ -239,6 +246,24 @@ class GeminiCareerAssistant
             'tl' => 'Write the complete user-facing reply in natural Filipino (Tagalog). Keep names, official titles, quoted source text, URLs, machine-readable codes, and exact status values unchanged.',
             default => 'Write the complete user-facing reply in clear English. Keep names, official titles, quoted source text, URLs, machine-readable codes, and exact status values unchanged.',
         };
+    }
+
+    /**
+     * @param  array<int, array{role: string, text: string}>  $messages
+     * @param  array<string, mixed>  $context
+     */
+    private function catalogFallback(array $messages, array $context): string
+    {
+        $latest = collect($messages)->where('role', 'user')->last()['text'] ?? '';
+        $catalog = match (true) {
+            preg_match('/\b(scholarships?|iskolarship)\b/i', $latest) === 1 => 'scholarships',
+            preg_match('/\b(jobs?|trabaho|vacanc\w*)\b/i', $latest) === 1 => 'jobs',
+            preg_match('/\b(courses?|kurso|tesda)\b/i', $latest) === 1 => 'courses',
+            default => null,
+        };
+        $link = collect($context['links'] ?? [])->firstWhere('id', $catalog.':catalog');
+
+        return is_array($link) ? "\n\n[".$link['label'].']('.$link['web_url'].')' : '';
     }
 
     /**
@@ -265,17 +290,17 @@ class GeminiCareerAssistant
         }
 
         $latestText = $latestUserMessage['text'];
-        $platformRecordRequest = '/\b(course|courses|qualification|qualifications|scholarship|scholarships|job|jobs|application|applications|status|deadline|slot|slots|hiring|vacanc\w*|opening\w*)\b/i';
-        $explicitExternalLookup = preg_match('/\b(search|browse|look\s+up|research|sources?|cite|citation|links?|urls?|websites?|official\s+site|external)\b/i', $latestText) === 1;
-        $explicitTuklasRecordLookup = preg_match('/\b(?:in|on|from)\s+(?:the\s+)?tuklas\b|\bmy\s+(?:applications?|courses?|jobs?|scholarships?)\b|\bapplication\s+status\b/i', $latestText) === 1;
-        if (preg_match($platformRecordRequest, $latestText) === 1 && $explicitTuklasRecordLookup && ! $explicitExternalLookup) {
+        $platformRecordRequest = '/\b(course|courses|kurso|qualification|qualifications|scholarship|scholarships|iskolarship|job|jobs|trabaho|application|applications|aplikasyon|status|deadline|slot|slots|hiring|vacanc\w*|opening\w*)\b/i';
+        $explicitExternalLookup = preg_match('/\b(search|browse|look\s+up|research|sources?|cite|citation|links?|urls?|websites?|official\s+site|external|hanapin|sanggunian|opisyal)\b/i', $latestText) === 1;
+        $explicitTuklasRecordLookup = preg_match('/\b(?:in|on|from|sa)\s+(?:the\s+)?tuklas\b|\bmy\s+(?:applications?|courses?|jobs?|scholarships?)\b|\bapplication\s+status\b|\b(?:aplikasyon|application)\s+ko\b/i', $latestText) === 1;
+        if ($explicitTuklasRecordLookup && $urlsToFetch === []) {
             return false;
         }
         if (preg_match($platformRecordRequest, $latestText) === 1 && ! $explicitExternalLookup) {
             return false;
         }
 
-        $searchIntent = '/\b(find|search|look\s+up|browse|research|sources?|cite|citation|links?|urls?|websites?|online|current|latest|recent|today|now|this\s+week|this\s+month|salary|salaries|certification|assessment|regulation|requirements)\b/i';
+        $searchIntent = '/\b(find|search|look\s+up|browse|research|sources?|cite|citation|links?|urls?|websites?|online|current|latest|recent|today|now|this\s+week|this\s+month|salary|salaries|certification|assessment|regulation|requirements|hanapin|sanggunian|opisyal)\b/i';
         $resourceRequest = '/\b(recommend|suggest|share|send|give|show|include)\b.{0,50}\b(links?|resources?|websites?|sources?)\b|\bwhere\b.{0,50}\b(apply|enroll|register|sign\s+up)\b/i';
 
         if ($urlsToFetch !== [] && preg_match('/\b(current|latest|recent|today|now|certification|assessment|regulation|requirements)\b/i', $latestText) !== 1) {

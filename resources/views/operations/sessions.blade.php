@@ -24,7 +24,7 @@
 
         @forelse ($sessions as $session)
             <article class="operations-card">
-                <h2>{{ $session->program->title }} <span class="operations-status">{{ ucfirst($session->status) }}</span></h2>
+                <h2>{{ $session->program->title }} <span class="operations-status">{{ \Illuminate\Support\Str::headline($session->status) }}</span></h2>
                 <p>{{ $session->center->name }} · {{ $session->starts_at->format('M j, Y g:i A') }} – {{ $session->ends_at->format('M j, Y g:i A') }}</p>
                 <p><strong>{{ __('Trainer:') }}</strong> {{ $session->trainer?->name ?? 'Not assigned' }}</p>
                 @if ($session->training_dates)
@@ -34,7 +34,7 @@
                 @if (auth()->user()->hasRole(\App\Enums\Role::Youth))
                     @php($myApplication = $session->applications->first())
                     @if ($myApplication && in_array($myApplication->status, ['pending', 'accepted'], true))
-                        <p class="operations-status" role="status">Already requested · {{ ucfirst($myApplication->status) }}</p>
+                        <p class="operations-status" role="status">Already requested · {{ \Illuminate\Support\Str::headline($myApplication->status) }}</p>
                     @elseif ($session->accepted_count < $session->capacity)
                         <form method="POST" action="{{ route('applications.store', $session) }}">@csrf<button type="submit">Request course</button></form>
                     @else

@@ -124,7 +124,7 @@ const enhanceDateInput = (nativeInput) => {
     const minimum = normalizeBackendValue(nativeInput.getAttribute('min') || '', mode);
     const maximum = normalizeBackendValue(nativeInput.getAttribute('max') || '', mode);
     const placeholder = nativeInput.getAttribute('placeholder')
-        || (mode === 'time' ? 'hh:mm AM/PM' : mode === 'datetime' ? 'MMM D, YYYY hh:mm AM/PM' : 'MMM D, YYYY');
+        || (mode === 'time' ? 'Choose time' : mode === 'datetime' ? 'Choose date and time' : 'Choose date');
 
     nativeInput.setAttribute(initializedAttribute, 'true');
     nativeInput.dataset.pickerMode = mode;

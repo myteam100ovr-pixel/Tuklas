@@ -70,7 +70,7 @@ class DocumentScanControllerTest extends TestCase
     #[TestWith(['other', 'mobile.document-scans.store'])]
     #[TestWith(['unknown', 'document-scans.store'])]
     #[TestWith([null, 'document-scans.store'])]
-    public function test_unaccepted_content_returns_422_without_saving_or_updating_profile(?string $type, string $route): void
+    public function test_general_documents_are_saved_without_updating_profile_skills_or_credentials(?string $type, string $route): void
     {
         $youth = $this->createYouth();
         $youth->youthProfile()->update([
@@ -93,9 +93,9 @@ class DocumentScanControllerTest extends TestCase
         $this->actingAs($youth, 'sanctum')->postJson(route($route), [
             'document_type' => 'resume',
             'file' => UploadedFile::fake()->createWithContent('resume.pdf', "%PDF-1.4\nUnrelated\n%%EOF"),
-        ])->assertUnprocessable()->assertJsonValidationErrors('file');
+        ])->assertCreated()->assertJsonPath('document.analysis.summary', 'Unrelated content');
 
-        $this->assertDatabaseCount('document_scans', 0);
+        $this->assertDatabaseCount('document_scans', 1);
         $this->assertSame(['Sewing'], $youth->fresh()->youthProfile->skills);
         $this->assertSame(['Existing credential'], $youth->fresh()->youthProfile->credentials);
         $this->assertSame([], Storage::disk('local')->allFiles());

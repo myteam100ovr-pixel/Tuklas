@@ -43,6 +43,22 @@ void main() {
       expect(streamStarted, isFalse);
     });
 
+    test(
+      'falls back to the stream when a picker cache path is unavailable',
+      () async {
+        final file = PlatformFile(
+          name: 'resume.docx',
+          path: 'missing-picker-cache/resume.docx',
+          size: 3,
+          readStream: Stream.value(Uint8List.fromList([1, 2, 3])),
+        );
+
+        final loadedFile = await loadPickedFile(file, maximumBytes: 3);
+
+        expect(loadedFile?.bytes, orderedEquals([1, 2, 3]));
+      },
+    );
+
     test('rejects streamed bytes that exceed the limit', () async {
       final file = PlatformFile(
         name: 'unknown-size.pdf',

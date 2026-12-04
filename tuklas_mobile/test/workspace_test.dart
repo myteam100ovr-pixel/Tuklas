@@ -35,15 +35,22 @@ void main() {
     addTearDown(() => ApiClient.instance.user = null);
     await tester.pumpWidget(const MaterialApp(home: HomeShell()));
 
-    await tester.tap(find.byTooltip('Programs'));
+    final navigationPanel = find.byKey(
+      const ValueKey('bottom-navigation-panel'),
+    );
+    await tester.tap(
+      find.descendant(of: navigationPanel, matching: find.text('Jobs')),
+    );
     await tester.pump();
 
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
+      tester
+          .widget<TkBottomNavigation>(find.byType(TkBottomNavigation))
+          .selectedIndex,
+      1,
     );
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Scholarships'), findsOneWidget);
+    expect(find.text('Applications'), findsOneWidget);
   });
 
   testWidgets('admin role receives grouped navigation destinations', (
@@ -57,22 +64,72 @@ void main() {
     addTearDown(() => ApiClient.instance.user = null);
     await tester.pumpWidget(const MaterialApp(home: HomeShell()));
 
-    for (final label in ['Home', 'Applications', 'Programs', 'Users', 'More']) {
-      expect(find.byTooltip(label), findsOneWidget);
+    final navigationPanel = find.byKey(
+      const ValueKey('bottom-navigation-panel'),
+    );
+    for (final label in ['Home', 'Jobs', 'Programs', 'More']) {
+      expect(
+        find.descendant(of: navigationPanel, matching: find.text(label)),
+        findsOneWidget,
+      );
     }
-    await tester.tap(find.byTooltip('Applications'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Applications'), findsOneWidget);
+    expect(find.text('Scanner'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
 
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(
+      find.descendant(of: navigationPanel, matching: find.text('More')),
+    );
     await tester.pump();
+    expect(
+      tester
+          .widget<TkBottomNavigation>(find.byType(TkBottomNavigation))
+          .selectedIndex,
+      4,
+    );
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Centers'), findsOneWidget);
-    expect(find.text('Trainers'), findsOneWidget);
-    expect(find.text('Dates'), findsOneWidget);
-    expect(find.text('Requests'), findsOneWidget);
-    expect(find.text('Results'), findsOneWidget);
+    for (final label in ['Users', 'Centers', 'Trainers']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    final moreHub = find.byKey(const ValueKey('4-Centers'));
+    final hubScrollable = find.descendant(
+      of: moreHub,
+      matching: find.byType(Scrollable),
+    );
+    for (final label in ['Dates', 'Requests', 'Results']) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        250,
+        scrollable: hubScrollable,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
+  });
+
+  testWidgets('TESDA reaches catalog and scholarship tools under Training', (
+    tester,
+  ) async {
+    ApiClient.instance.user = {
+      'email_verified': true,
+      'name': 'TESDA staff',
+      'role': 'tesda_admin',
+    };
+    addTearDown(() => ApiClient.instance.user = null);
+    await tester.pumpWidget(const MaterialApp(home: HomeShell()));
+
+    final navigation = find.byKey(const ValueKey('bottom-navigation-panel'));
+    await tester.tap(
+      find.descendant(of: navigation, matching: find.text('Training')),
+    );
+    await tester.pump();
+
+    expect(find.text('Course catalog'), findsOneWidget);
+    expect(
+      find.descendant(of: navigation, matching: find.text('Account')),
+      findsOneWidget,
+    );
+    expect(find.text('Scanner'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Scholarships'), 250);
+    expect(find.text('Scholarships'), findsOneWidget);
   });
 
   testWidgets('registration consent starts unchecked and blocks submission', (

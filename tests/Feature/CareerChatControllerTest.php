@@ -133,6 +133,23 @@ class CareerChatControllerTest extends TestCase
             && str_contains(data_get($request->data(), 'systemInstruction.parts.0.text', ''), 'Politely and briefly decline unrelated requests'));
     }
 
+    public function test_ungrounded_tesda_search_offers_the_internal_catalog_instead(): void
+    {
+        config()->set('services.google.gemini_api_key', 'test-api-key');
+        config()->set('services.google.gemini_chat_web_search', true);
+        Http::preventStrayRequests();
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [['content' => ['parts' => [['text' => 'I found [a source](https://unverified.example/).']]]]],
+        ])]);
+
+        $this->actingAs($this->createYouth())->postJson(route('career-chat.store'), [
+            'messages' => [['role' => 'user', 'text' => 'Find official external links for TESDA courses.']],
+        ])->assertOk()
+            ->assertJsonPath('sources', [])
+            ->assertJsonPath('recommended_links.0.id', 'courses:catalog')
+            ->assertJsonMissing(['url' => 'https://unverified.example/']);
+    }
+
     public function test_chat_tries_the_fallback_model_with_search_for_career_information_after_rate_limit(): void
     {
         config()->set('services.google.gemini_api_key', 'test-api-key');
@@ -487,7 +504,7 @@ class CareerChatControllerTest extends TestCase
             'employer_verified' => true,
             'is_demo' => true,
         ]);
-        $jobUrl = route('opportunities.index', ['q' => $verifiedJob->title], false);
+        $jobUrl = route('opportunities.index', ['record' => $verifiedJob->id], false);
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
             'candidates' => [['content' => ['parts' => [['text' => '[Verified Data Analyst]('.$jobUrl.')']]]]],
         ])]);
@@ -497,7 +514,12 @@ class CareerChatControllerTest extends TestCase
             'messages' => [['role' => 'user', 'text' => 'Find current job openings near Bugalon.']],
         ])->assertOk()
             ->assertJsonPath('reply', '[Verified Data Analyst]('.$jobUrl.')')
-            ->assertJsonPath('recommended_links.0.id', 'job:'.$verifiedJob->id);
+            ->assertJsonPath('recommended_links.0.id', 'job:'.$verifiedJob->id)
+            ->assertJsonPath('recommended_links.0.mobile_route', '/jobs?record='.$verifiedJob->id);
+
+        $this->actingAs($user)->getJson($jobUrl)->assertOk()
+            ->assertJsonCount(1, 'jobs.data')
+            ->assertJsonPath('jobs.data.0.id', $verifiedJob->id);
 
         Http::assertSent(fn (Request $request): bool => ! array_key_exists('tools', $request->data())
             && data_get($this->systemContextFromRequest($request), 'jobs.0.title') === 'Verified Data Analyst'

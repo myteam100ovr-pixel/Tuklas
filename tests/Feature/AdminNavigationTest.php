@@ -70,12 +70,11 @@ class AdminNavigationTest extends TestCase
         $this->actingAs($admin)->get($legacyUrl)->assertRedirect(route($routeName));
     }
 
-    #[TestWith(['/center-trainers'])]
-    #[TestWith(['/admin/training/trainers'])]
-    public function test_training_trainer_tab_keeps_its_existing_role_restriction(string $path): void
+    public function test_tesda_can_reach_the_trainers_tab_from_the_legacy_route(): void
     {
         $trainer = User::factory()->create(['role' => Role::TesdaAdmin, 'is_active' => true]);
 
-        $this->actingAs($trainer)->get($path)->assertForbidden();
+        $this->actingAs($trainer)->get('/center-trainers')->assertRedirectToRoute('center-trainers.index');
+        $this->get(route('center-trainers.index'))->assertOk();
     }
 }

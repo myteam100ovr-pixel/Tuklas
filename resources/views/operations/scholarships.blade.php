@@ -190,7 +190,7 @@
         @forelse ($scholarships as $scholarship)
             <article class="operations-card">
                 <h2>{{ $scholarship->title }}</h2>
-                <p>{{ $scholarship->provider }} <span class="operations-status">{{ $scholarship->status === 'review' ? 'Awaiting TESDA approvals' : ucfirst($scholarship->status) }}</span></p>
+                <p>{{ $scholarship->provider }} <span class="operations-status">{{ $scholarship->status === 'review' ? 'Awaiting TESDA approvals' : \Illuminate\Support\Str::headline($scholarship->status) }}</span></p>
                 <p>{{ $scholarship->description }}</p>
                 @if ($scholarship->trainingProgram)<p><strong>Course:</strong> {{ $scholarship->trainingProgram->title }}</p>@endif
                 @if ($scholarship->center)<p><strong>Training center:</strong> {{ $scholarship->center->type }} · {{ $scholarship->center->name }}</p>@endif

@@ -18,10 +18,12 @@ class WorkspaceView extends StatefulWidget {
     required this.section,
     this.onAssessmentCompleted,
     this.onLogout,
+    this.onOpenLink,
   });
   final String section;
   final VoidCallback? onAssessmentCompleted;
   final VoidCallback? onLogout;
+  final ValueChanged<String>? onOpenLink;
   @override
   State<WorkspaceView> createState() => _WorkspaceViewState();
 }
@@ -680,6 +682,7 @@ class _WorkspaceViewState extends State<WorkspaceView> {
           ('work', 'Work opportunities'),
           ('careers', 'Career paths'),
           ('training', 'Training programs'),
+          ('scholarships', 'Scholarships'),
         ])
           _card(section.$2, [
             if (asList(recommendations[section.$1]).isEmpty)
@@ -690,6 +693,13 @@ class _WorkspaceViewState extends State<WorkspaceView> {
               for (final recommendation in asList(recommendations[section.$1]))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  onTap:
+                      widget.onOpenLink != null &&
+                          asMap(recommendation)['mobile_route'] is String
+                      ? () => widget.onOpenLink!(
+                          asMap(recommendation)['mobile_route'] as String,
+                        )
+                      : null,
                   title: Text('${asMap(recommendation)['title'] ?? ''}'),
                   subtitle: Text(
                     _recommendationDetails(asMap(recommendation), section.$1),

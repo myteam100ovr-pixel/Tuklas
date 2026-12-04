@@ -23,6 +23,7 @@ class CareerPathApiController extends Controller
         $status = $filters['status'] ?? null;
 
         $careerPaths = CareerPath::query()
+            ->when($request->integer('record') > 0, fn ($query) => $query->whereKey($request->integer('record')))
             ->when(! $user->hasRole('admin'), fn ($query) => $query->published())
             ->when($user->hasRole('admin') && in_array($status, ['draft', 'published', 'archived'], true), fn ($query) => $query->where('status', $status))
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query

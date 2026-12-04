@@ -27,6 +27,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.release-gradle-home/
 *.jks
 *.keystore
 tuklas_mobile/android/key.properties

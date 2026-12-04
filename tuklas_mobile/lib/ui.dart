@@ -325,7 +325,16 @@ class TkIconButton extends StatelessWidget {
 
 /// Branded app header with a quick theme control.
 class TkHeader extends StatelessWidget {
-  const TkHeader({super.key});
+  const TkHeader({
+    super.key,
+    this.onMessages,
+    this.onNotifications,
+    this.unreadNotifications = 0,
+  });
+
+  final VoidCallback? onMessages;
+  final VoidCallback? onNotifications;
+  final int unreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +373,9 @@ class TkHeader extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (!compact) ...[
+                if (!compact &&
+                    onMessages == null &&
+                    onNotifications == null) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -387,6 +398,22 @@ class TkHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                 ],
+                if (onMessages != null)
+                  IconButton(
+                    tooltip: tkWorkspaceLabel(context, 'Messages'),
+                    onPressed: onMessages,
+                    icon: const Icon(Icons.chat_bubble_outline),
+                  ),
+                if (onNotifications != null)
+                  IconButton(
+                    tooltip: tkWorkspaceLabel(context, 'Notifications'),
+                    onPressed: onNotifications,
+                    icon: Badge(
+                      isLabelVisible: unreadNotifications > 0,
+                      label: Text('$unreadNotifications'),
+                      child: const Icon(Icons.notifications_none_outlined),
+                    ),
+                  ),
                 TkIconButton(
                   icon: dark
                       ? Icons.dark_mode_outlined
@@ -427,8 +454,8 @@ class TkBottomNavigation extends StatelessWidget {
           role == 'admin'
           ? [
               (0, 'Home', Icons.dashboard_outlined, Icons.dashboard),
-              (1, 'Applications', Icons.assignment_outlined, Icons.assignment),
-              (3, 'Users', Icons.people_outline, Icons.people),
+              (1, 'Jobs', Icons.work_outline, Icons.work),
+              (3, 'Programs', Icons.menu_book_outlined, Icons.menu_book),
               (4, 'More', Icons.grid_view_outlined, Icons.grid_view),
             ]
           : [
@@ -537,9 +564,8 @@ class TkBottomNavigation extends StatelessWidget {
         ? [
             ('Home', Icons.dashboard_outlined, Icons.dashboard),
             ('Training', Icons.school_outlined, Icons.school),
-            ('Programs', Icons.menu_book_outlined, Icons.menu_book),
             ('Inbox', Icons.forum_outlined, Icons.forum),
-            ('More', Icons.grid_view_outlined, Icons.grid_view),
+            ('Account', Icons.person_outline, Icons.person),
           ]
         : role == 'admin'
         ? [

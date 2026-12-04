@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Models\Scholarship;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,6 +11,15 @@ use Tests\TestCase;
 class SkillsAssessmentTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const DEFAULT_PREFERENCES = [
+        'priority' => 'Explore my options',
+        'learning_mode' => 'Open to any format',
+        'schedule' => 'Flexible schedule',
+        'weekly_hours' => 'Not sure yet',
+        'work_environment' => 'Open to different settings',
+        'support_needs' => ['No additional support needed right now'],
+    ];
 
     public function test_youth_can_open_assessment_and_save_without_losing_existing_skills(): void
     {
@@ -23,6 +33,7 @@ class SkillsAssessmentTest extends TestCase
             ->assertSee('This is your first step. Save the assessment');
 
         $this->post(route('youth.assessment.store'), [
+            ...self::DEFAULT_PREFERENCES,
             'skills' => ['Communication'],
             'interests' => ['Information technology'],
         ])->assertRedirectToRoute('youth.assessment.index')->assertSessionHas('status');
@@ -39,6 +50,8 @@ class SkillsAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => Role::Youth, 'is_active' => true, 'email_verified_at' => now()]);
         $this->actingAs($user)->post(route('youth.assessment.store'), [
+            ...self::DEFAULT_PREFERENCES,
+            'no_prior_experience' => true,
             'interests' => ['Agriculture'],
         ])->assertRedirectToRoute('youth.assessment.index');
         $this->assertSame([], $user->fresh()->youthProfile->skills);
@@ -71,6 +84,8 @@ class SkillsAssessmentTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('youth.assessment.store'), [
+            ...self::DEFAULT_PREFERENCES,
+            'no_prior_experience' => true,
             'interests' => ['Food and beverage'],
             'career_goal' => 'I want to open a bakery',
             'learning_mode' => 'Hands-on / face-to-face',
@@ -81,8 +96,28 @@ class SkillsAssessmentTest extends TestCase
         $profile = $user->fresh()->youthProfile;
         $this->assertSame(['Food and beverage'], $profile->interests);
         $this->assertSame('I want to open a bakery', $profile->assessment_preferences['career_goal']);
-        $this->assertArrayNotHasKey('support_needs', $profile->assessment_preferences);
+        $this->assertSame(self::DEFAULT_PREFERENCES['support_needs'], $profile->assessment_preferences['support_needs']);
         $this->actingAs($user->fresh())->get(route('youth.assessment.index'))->assertOk()->assertSee('I want to open a bakery');
+    }
+
+    public function test_assessment_recommends_an_available_scholarship_with_an_exact_record_link(): void
+    {
+        $user = User::factory()->create(['role' => Role::Youth, 'is_active' => true]);
+        $available = Scholarship::factory()->create(['title' => 'Agriculture scholarship', 'slot_limit' => 10]);
+        $full = Scholarship::factory()->count(12)->create(['title' => 'Agriculture A full award', 'slot_limit' => 0])->first();
+
+        $this->actingAs($user)->post(route('youth.assessment.store'), [
+            ...self::DEFAULT_PREFERENCES,
+            'no_prior_experience' => true,
+            'interests' => ['Agriculture'],
+        ])->assertRedirectToRoute('youth.assessment.index');
+
+        $this->actingAs($user->fresh())->get(route('youth.assessment.index'))->assertOk()
+            ->assertViewHas('starterRecommendations', fn (array $matches): bool => collect($matches['scholarships'])->contains(
+                fn (array $match): bool => $match['title'] === $available->title
+                    && $match['url'] === route('scholarships.index', ['record' => $available->id])
+                    && $match['mobile_route'] === '/scholarships?record='.$available->id,
+            ) && ! collect($matches['scholarships'])->contains('title', $full->title));
     }
 
     public function test_invalid_preferences_are_rejected_without_saving(): void

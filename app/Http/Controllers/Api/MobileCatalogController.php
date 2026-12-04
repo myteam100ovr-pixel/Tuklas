@@ -24,6 +24,8 @@ class MobileCatalogController extends Controller
             : null;
         $search = trim((string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? ''));
         $programQuery = TrainingProgram::published()
+            ->when($request->integer('record') > 0, fn ($query) => $query->whereKey($request->integer('record')))
+            ->when($catalogUser?->isCenterScopedTesda(), fn ($query) => $query->where('training_center_id', $catalogUser->training_center_id))
             ->when($search !== '', fn ($query) => $query->where(fn ($matches) => $matches
                 ->where('title', 'like', '%'.$search.'%')
                 ->orWhere('nc_level', 'like', '%'.$search.'%')

@@ -35,6 +35,7 @@ class TesdaCatalogController extends Controller
         $choiceUser?->load('tesdaChoice.selector');
 
         $programs = TrainingProgram::published()
+            ->when($request->integer('record') > 0, fn ($query) => $query->whereKey($request->integer('record')))
             ->when($search !== '', fn ($query) => $query->where(fn ($matches) => $matches
                 ->where('title', 'like', '%'.$search.'%')
                 ->orWhere('nc_level', 'like', '%'.$search.'%')

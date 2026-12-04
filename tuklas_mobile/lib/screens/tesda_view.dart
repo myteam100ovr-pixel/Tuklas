@@ -7,9 +7,10 @@ import '../theme.dart';
 import '../ui.dart';
 
 class TesdaView extends StatefulWidget {
-  const TesdaView({super.key, this.initialQuery});
+  const TesdaView({super.key, this.initialQuery, this.record});
 
   final String? initialQuery;
+  final int? record;
 
   @override
   State<TesdaView> createState() => _TesdaViewState();
@@ -20,6 +21,7 @@ class _TesdaViewState extends State<TesdaView> {
   int _registeredPage = 1;
   String? _centerType;
   late String _query;
+  int? _record;
   final Set<int> _applyingSessionIds = {};
   final Set<int> _applyingProgramIds = {};
   late Future<Map<String, dynamic>> _catalog;
@@ -30,10 +32,12 @@ class _TesdaViewState extends State<TesdaView> {
   void initState() {
     super.initState();
     _query = widget.initialQuery?.trim() ?? '';
+    _record = widget.record;
     _catalog = ApiClient.instance.tesdaCatalog(
       careerSeeker: _isCareerSeeker,
       centerType: _centerType,
       query: _query,
+      record: _record,
     );
   }
 
@@ -47,6 +51,7 @@ class _TesdaViewState extends State<TesdaView> {
         careerSeeker: _isCareerSeeker,
         centerType: _centerType,
         query: _query,
+        record: _record,
       );
     });
   }
@@ -60,8 +65,16 @@ class _TesdaViewState extends State<TesdaView> {
         careerSeeker: _isCareerSeeker,
         centerType: centerType,
         query: _query,
+        record: _record,
       );
     });
+  }
+
+  void _showCourse(int? record) {
+    _record = record;
+    _query = '';
+    _centerType = null;
+    _loadPage(1, registeredPage: 1);
   }
 
   Future<void> _requestTrainingPlace(int sessionId) async {
@@ -178,6 +191,32 @@ class _TesdaViewState extends State<TesdaView> {
             (registeredPagination['last_page'] as num?)?.toInt() ?? 1;
         final registeredTotal =
             (registeredPagination['total'] as num?)?.toInt() ?? 0;
+
+        if (_record != null) {
+          return ListView(
+            key: ValueKey(_record),
+            padding: const EdgeInsets.all(16),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => _showCourse(null),
+                  icon: const Icon(Icons.arrow_back),
+                  label: Text(tkWorkspaceLabel(context, 'Course catalog')),
+                ),
+              ),
+              TkCard(
+                child: programs.isEmpty
+                    ? const Text(
+                        'This course is no longer available in the catalog.',
+                      )
+                    : _isCareerSeeker
+                    ? _careerSeekerCourseTile(context, asMap(programs.first))
+                    : _programCard(context, asMap(programs.first)),
+              ),
+            ],
+          );
+        }
 
         if (_isCareerSeeker) {
           return _careerSeekerCatalog(
@@ -785,6 +824,12 @@ class _TesdaViewState extends State<TesdaView> {
                           ),
                         ),
                       ],
+                      if (_courseRecord(asMap(rawRecommendation))
+                          case final int record)
+                        TextButton(
+                          onPressed: () => _showCourse(record),
+                          child: Text(tkWorkspaceLabel(context, 'View course')),
+                        ),
                     ],
                   ),
                 ),
@@ -793,6 +838,12 @@ class _TesdaViewState extends State<TesdaView> {
         ],
       ),
     );
+  }
+
+  int? _courseRecord(Map<String, dynamic> recommendation) {
+    final route = Uri.tryParse('${recommendation['mobile_route'] ?? ''}');
+    if (route == null || route.path != '/courses') return null;
+    return int.tryParse(route.queryParameters['record'] ?? '');
   }
 
   Widget _careerSeekerCourseTile(

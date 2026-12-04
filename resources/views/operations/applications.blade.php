@@ -47,7 +47,7 @@
 
         <div class="training-applications-grid grid grid-cols-1 md:grid-cols-2 gap-4">
             @forelse ($applications as $application)
-                <x-ui.record-card :title="$application->program->title" :status="ucfirst($application->status)" :status-tone="$application->status === 'accepted' ? 'good' : ($application->status === 'declined' ? 'bad' : 'warn')" class="operations-card training-application-card p-5 rounded-xl flex flex-col justify-between gap-3">
+                <x-ui.record-card :title="$application->program->title" :status="\Illuminate\Support\Str::headline($application->status)" :status-tone="$application->status === 'accepted' ? 'good' : ($application->status === 'declined' ? 'bad' : 'warn')" class="operations-card training-application-card p-5 rounded-xl flex flex-col justify-between gap-3">
 
                     <div class="training-application-card__body">
                         <p><strong>Trainee:</strong> {{ $application->user->name }}</p>
@@ -70,6 +70,9 @@
                             @php($currentSessionAvailable = $application->session && $availableSessions->contains('id', $application->session->id))
 
                             @if ($application->status === 'pending')
+                                @if ($availableSessions->isEmpty())
+                                    <p class="training-application-card__intake-note">No intake has open seats. You can accept the request now and assign a date later.</p>
+                                @endif
                                 <form class="training-application-card__accept-form" method="POST" action="{{ route('applications.update', $application) }}">
                                     @csrf
                                     @method('PUT')
@@ -86,7 +89,6 @@
                                         </label>
                                     @else
                                         @if ($application->session)<input type="hidden" name="training_session_id" value="">@endif
-                                        <p>No available intake has seats right now. You can accept the course request and assign a training date later.</p>
                                     @endif
                                     <button name="status" value="accepted" type="submit">Accept</button>
                                 </form>

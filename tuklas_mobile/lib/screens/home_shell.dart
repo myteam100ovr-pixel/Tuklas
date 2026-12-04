@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
-import '../theme.dart';
 import '../ui.dart';
 import '../workspace_realtime.dart';
 import 'dashboard_view.dart';
@@ -160,17 +159,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   String get _role => '${ApiClient.instance.user?['role']}';
 
   List<String> get _groupItems => switch ((_role, _tab)) {
+    ('admin', 1) => ['Openings', 'Applications', 'PESO AI'],
+    ('admin', 3) => ['Scholarships', 'Course catalog', 'Career paths'],
     ('admin', 4) => [
-      'Openings',
-      'Scholarships',
-      'Course catalog',
-      'Career paths',
+      'Users',
       'Centers',
       'Trainers',
       'Dates',
       'Requests',
       'Results',
-      'PESO AI',
       'Messages',
       'Notifications',
       'TuklasBot',
@@ -199,14 +196,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     ('tesda_admin', 1) => [
       'Centers',
       'My courses',
+      'Course catalog',
       'Assign trainers',
       'Dates',
       'Requests',
       'Results',
+      'Scholarships',
     ],
-    ('tesda_admin', 2) => ['Course catalog', 'Scholarships'],
-    ('tesda_admin', 3) => ['Messages', 'Notifications'],
-    ('tesda_admin', 4) => [
+    ('tesda_admin', 2) => ['Messages', 'Notifications'],
+    ('tesda_admin', 3) => [
       'Profile',
       'TuklasBot',
       'Account & security',
@@ -222,9 +220,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     ('youth', 3) => 'Courses',
     ('youth', 4) => 'Messages',
     ('tesda_admin', 1) => 'Centers',
-    ('tesda_admin', 2) => 'Course catalog',
-    ('tesda_admin', 3) => 'Messages',
-    ('tesda_admin', 4) => 'Profile',
+    ('tesda_admin', 2) => 'Messages',
+    ('tesda_admin', 3) => 'Profile',
     _ => '',
   };
 
@@ -248,12 +245,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onSelect: _openGroupedItem,
       );
     }
-    if (_role == 'admin' && _tab == 1) {
-      return const OperationsView(section: 'Job applications');
-    }
-    if (_role == 'admin' && _tab == 3) {
-      return const WorkspaceView(section: 'Users');
-    }
     if (_role == 'youth' && _tab == 1) {
       return const OperationsView(section: 'Jobs');
     }
@@ -272,8 +263,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       'Users' => const WorkspaceView(section: 'Users'),
       'Career paths' ||
       'Careers' => const OperationsView(section: 'Career paths'),
-      'Training plans' || 'Skills assessment' => WorkspaceView(section: item),
-      'TuklasBot' => const ChatView(),
+      'Training plans' || 'Skills assessment' => WorkspaceView(
+        section: item,
+        onOpenLink: _openSystemLink,
+      ),
+      'TuklasBot' => ChatView(onOpenLink: _openSystemLink),
       'Profile' => ProfileView(
         onSaved: () => setState(() => _version++),
         onLogout: _logout,
@@ -294,13 +288,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   String get _hubTitle => switch ((_role, _tab)) {
+    ('admin', 1) => 'Jobs',
+    ('admin', 3) => 'Programs',
     ('admin', 4) => 'More tools',
     ('youth', 3) => 'Training',
     ('youth', 4) => 'More tools',
     ('tesda_admin', 1) => 'Training',
-    ('tesda_admin', 2) => 'Programs',
-    ('tesda_admin', 3) => 'Inbox',
-    ('tesda_admin', 4) => 'More tools',
+    ('tesda_admin', 2) => 'Inbox',
+    ('tesda_admin', 3) => 'Account',
     _ => 'Workspace',
   };
 
@@ -356,13 +351,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _openWorkspace(
     String section, {
     String? initialQuery,
+    int? record,
     bool allowNested = false,
   }) async {
     if (_switching && !allowNested) return;
-    setState(() => _switching = true);
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
-    await Navigator.push(
+    _switching = true;
+    final pendingRoute = Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => WorkspaceRefreshScope(
@@ -374,9 +368,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             'Career paths' || 'Careers' => OperationsView(
               section: 'Career paths',
               initialQuery: initialQuery,
+              record: record,
             ),
             'Course catalog' ||
-            'Courses' => TesdaView(initialQuery: initialQuery),
+            'Courses' => TesdaView(initialQuery: initialQuery, record: record),
             'Document Scanner' => ScannerView(
               onScanComplete: _handleScanComplete,
               onOpenLink: _openSystemLink,
@@ -384,6 +379,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             'Openings' || 'Find jobs' => OperationsView(
               section: 'Jobs',
               initialQuery: initialQuery,
+              record: record,
             ),
             'Dates' => const OperationsView(section: 'Sessions'),
             'Applications' => const OperationsView(section: 'Job applications'),
@@ -400,28 +396,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             'Jobs' => OperationsView(
               section: section,
               initialQuery: initialQuery,
+              record: record,
             ),
             'Scholarships' => OperationsView(
               section: section,
               initialQuery: initialQuery,
+              record: record,
             ),
             'Centers' ||
             'Trainers' ||
             'Sessions' ||
             'Applications' ||
             'Assessments' => OperationsView(section: section),
-            _ => WorkspaceView(section: section),
+            _ => WorkspaceView(section: section, onOpenLink: _openSystemLink),
           },
         ),
       ),
     );
-    _loadUnreadNotifications();
-    if (mounted) {
-      setState(() {
-        _switching = false;
-        _version++;
-      });
-    }
+    _switching = false;
+    await pendingRoute;
+    if (mounted) unawaited(_loadUnreadNotifications());
   }
 
   void _openSystemLink(String rawRoute) {
@@ -432,19 +426,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return;
     }
     final query = route.queryParameters['q'];
+    final record = int.tryParse(route.queryParameters['record'] ?? '');
     switch (route.path) {
       case '/dashboard':
         Navigator.of(context).popUntil((page) => page.isFirst);
         setState(() => _tab = 0);
         return;
       case '/courses':
-        _openWorkspace('Courses', initialQuery: query, allowNested: true);
+        _openWorkspace(
+          'Courses',
+          initialQuery: query,
+          record: record,
+          allowNested: true,
+        );
         return;
       case '/scholarships':
-        _openWorkspace('Scholarships', initialQuery: query, allowNested: true);
+        _openWorkspace(
+          'Scholarships',
+          initialQuery: query,
+          record: record,
+          allowNested: true,
+        );
         return;
       case '/jobs':
-        _openWorkspace('Jobs', initialQuery: query, allowNested: true);
+        _openWorkspace(
+          'Jobs',
+          initialQuery: query,
+          record: record,
+          allowNested: true,
+        );
+        return;
+      case '/career-paths':
+        _openWorkspace(
+          'Career paths',
+          initialQuery: query,
+          record: record,
+          allowNested: true,
+        );
         return;
       case '/applications':
         _openWorkspace(
@@ -491,11 +509,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     setState(() {
       _tab = index;
       _activeGroupItem = null;
-      _switching = true;
     });
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
-    setState(() => _switching = false);
   }
 
   void _openGroupedItem(String item) {
@@ -578,8 +592,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return WorkspaceRefreshScope(
         child: WorkspaceView(
           section: 'Skills assessment',
+          onOpenLink: _openSystemLink,
           onAssessmentCompleted: () {
-            if (mounted) setState(() => _assessmentRequired = false);
+            if (!mounted) return;
+            setState(() {
+              _assessmentRequired = false;
+              _tab = 3;
+              _activeGroupItem = 'Skills assessment';
+            });
           },
           onLogout: _logout,
         ),
@@ -589,37 +609,24 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       body: SafeArea(
         child: Column(
           children: [
-            const TkHeader(),
+            TkHeader(
+              unreadNotifications: _unreadNotifications,
+              onMessages: () => _openWorkspace('Messages'),
+              onNotifications: () => _openWorkspace('Notifications'),
+            ),
+            if (_activeGroupItem != null && _groupItems.isNotEmpty)
+              _GroupNavigation(
+                title: _hubTitle,
+                items: _groupItems,
+                active: _activeGroupItem!,
+                onBack: () => setState(() => _activeGroupItem = null),
+                onSelect: _openGroupedItem,
+              ),
             Expanded(
-              child: _switching
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!motionController.enabled)
-                            const CircularProgressIndicator()
-                          else
-                            const Icon(Icons.hourglass_empty_outlined),
-                          const SizedBox(height: 12),
-                          Text(
-                            tkL10n(context).openingPage(
-                              tkWorkspaceLabel(
-                                context,
-                                _tab == 0
-                                    ? 'Overview'
-                                    : (_activeGroupItem ?? _defaultGroupItem),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : KeyedSubtree(
-                      key: ValueKey(
-                        '$_tab-${_activeGroupItem ?? _defaultGroupItem}',
-                      ),
-                      child: WorkspaceRefreshScope(child: _selectedView()),
-                    ),
+              child: KeyedSubtree(
+                key: ValueKey('$_tab-${_activeGroupItem ?? _defaultGroupItem}'),
+                child: WorkspaceRefreshScope(child: _selectedView()),
+              ),
             ),
           ],
         ),
@@ -631,6 +638,53 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+class _GroupNavigation extends StatelessWidget {
+  const _GroupNavigation({
+    required this.title,
+    required this.items,
+    required this.active,
+    required this.onBack,
+    required this.onSelect,
+  });
+
+  final String title;
+  final List<String> items;
+  final String active;
+  final VoidCallback onBack;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      children: [
+        IconButton(
+          onPressed: onBack,
+          tooltip: tkWorkspaceLabel(context, title),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        Expanded(
+          child: DropdownButton<String>(
+            value: active,
+            isExpanded: true,
+            underline: const SizedBox.shrink(),
+            onChanged: (value) {
+              if (value != null) onSelect(value);
+            },
+            items: [
+              for (final item in items)
+                DropdownMenuItem(
+                  value: item,
+                  child: Text(tkWorkspaceLabel(context, item)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _NavigationHub extends StatelessWidget {

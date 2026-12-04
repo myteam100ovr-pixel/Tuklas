@@ -86,7 +86,7 @@
                                             <span class="{{ $placesLeft === 0 ? 'is-full' : '' }}">{{ $placesLeft }} of {{ $session->capacity }} places available</span>
                                         </div>
                                         @if ($application && in_array($application->status, ['pending', 'accepted'], true))
-                                            <span class="tesda-session-status">{{ ucfirst($application->status) }}</span>
+                                            <span class="tesda-session-status">{{ \Illuminate\Support\Str::headline($application->status) }}</span>
                                         @elseif ($placesLeft === 0)
                                             <span class="tesda-session-status is-full">Fully occupied</span>
                                         @else
@@ -99,7 +99,7 @@
                                 @empty
                                     <div class="tesda-course-session tesda-course-session--empty">
                                         @if ($courseApplication && in_array($courseApplication->status, ['pending', 'accepted'], true))
-                                            <span>Your application is {{ $courseApplication->status === 'accepted' ? 'approved' : 'pending' }}. The center will confirm the intake details.</span>
+                                            <span>Your application is {{ $courseApplication->status === 'accepted' ? 'Approved' : 'Pending' }}. The center will confirm the intake details.</span>
                                         @else
                                             <div class="tesda-course-session__details">
                                                 <strong>No intake date is listed yet.</strong>

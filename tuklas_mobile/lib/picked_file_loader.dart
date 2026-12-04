@@ -26,26 +26,45 @@ Future<PlatformFile?> loadPickedFile(
       name: file.name,
       size: existingBytes.length,
       bytes: existingBytes,
-      path: file.path,
+      path: kIsWeb ? null : file.path,
     );
   }
 
-  final path = file.path;
-  final stream =
-      file.readStream ??
-      (!kIsWeb && path != null && path.isNotEmpty
-          ? file.xFile.openRead()
-          : null);
-  if (stream == null) return null;
-
-  final bytes = await readBytesWithinLimit(stream, maximumBytes: maximumBytes);
+  final path = kIsWeb ? null : file.path;
+  final pathAvailable = path != null && path.isNotEmpty;
+  Uint8List bytes;
+  if (pathAvailable) {
+    try {
+      bytes = await readBytesWithinLimit(
+        file.xFile.openRead(),
+        maximumBytes: maximumBytes,
+      );
+    } on PickedFileTooLargeException {
+      rethrow;
+    } catch (_) {
+      if (file.readStream == null) rethrow;
+      bytes = Uint8List(0);
+    }
+    if (bytes.isEmpty && file.readStream != null) {
+      bytes = await readBytesWithinLimit(
+        file.readStream!,
+        maximumBytes: maximumBytes,
+      );
+    }
+  } else {
+    if (file.readStream == null) return null;
+    bytes = await readBytesWithinLimit(
+      file.readStream!,
+      maximumBytes: maximumBytes,
+    );
+  }
   if (bytes.isEmpty) return null;
 
   return PlatformFile(
     name: file.name,
     size: bytes.length,
     bytes: bytes,
-    path: file.path,
+    path: path,
   );
 }
 

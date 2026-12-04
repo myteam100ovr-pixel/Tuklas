@@ -11,7 +11,9 @@ class CareerPathCatalogController extends Controller
 {
     public function __invoke(Request $request, CareerPathSkillMatcher $matcher): View
     {
-        $careers = CareerPath::published()->orderBy('title')->paginate(12);
+        $careers = CareerPath::published()
+            ->when($request->integer('record') > 0, fn ($query) => $query->whereKey($request->integer('record')))
+            ->orderBy('title')->paginate(12)->withQueryString();
         $profile = $request->user()->youthProfile;
         $careers->getCollection()->each(fn (CareerPath $careerPath) => $careerPath->setAttribute('skill_match', $matcher->match($careerPath, $profile)));
 

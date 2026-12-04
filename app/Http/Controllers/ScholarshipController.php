@@ -24,6 +24,7 @@ class ScholarshipController extends Controller
         $canManage = $user->hasRole(Role::Admin, Role::TesdaAdmin);
         $search = trim((string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? ''));
         $scholarships = Scholarship::query()->when(! $canManage, fn ($query) => $query->published()->where('is_demo', false))
+            ->when($request->integer('record') > 0, fn ($query) => $query->whereKey($request->integer('record')))
             ->when($user->isCenterScopedTesda(), fn ($query) => $query->where('training_center_id', $user->training_center_id))
             ->with(['center:id,name,type', 'trainingProgram:id,title,training_center_id', 'centerApprover:id,name', 'trainerApprover:id,name'])
             ->withCount(['applications as occupied_slots' => fn ($query) => $query->whereIn('status', ['submitted', 'reviewing', 'approved'])])

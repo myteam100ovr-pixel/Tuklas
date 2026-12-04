@@ -133,6 +133,7 @@ html[data-theme='light'] .tk-workspace select { color-scheme: light; }
 .tk-workspace :where(.btn-ghost, .btn-line, .secondary-button, .workspace-secondary, .tk-pop-item) {
     border-color: var(--tk-line); background: var(--tk-surface); color: var(--tk-secondary);
 }
+
 .tk-workspace :where(button, .btn, a.btn, input[type='submit']) { max-width: 100%; }
 .tk-workspace :where(.btn-danger, .danger-button, .scholarship-review-decline, .trainer-courses__card-actions details form button) {
     border-color: #b42318; background: #b42318; color: #fff;
@@ -213,6 +214,44 @@ html[data-theme='light'] .auth-legal-dialog-footer, html[data-theme='light'] .au
 }
 
 /* One filter/search pattern for Career Seeker, TESDA, and PESO/admin workspaces. */
+.tk-workspace .tk-admin-page-tabs {
+    max-width: 100%;
+    gap: .5rem;
+    padding-inline-end: .75rem;
+    scrollbar-width: thin;
+    scroll-padding-inline: .75rem;
+}
+.tk-workspace :where(.training-applications-grid, .job-opportunities__list, .scholarship-applications) > article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.tk-workspace :where(.operations-search__controls, .training-applications-filter-actions) {
+    flex-wrap: wrap;
+    align-items: end;
+}
+.tk-workspace :where(.operations-search__controls, .training-applications-filter-actions) > :is(button, a) {
+    min-height: 2.5rem;
+}
+.tk-workspace .training-application-card__intake-note {
+    flex: 0 0 100%;
+    margin: 0;
+    color: var(--tk-muted);
+    font-size: .82rem;
+}
+.tk-workspace .training-application-card__footer > .training-application-card__accept-form {
+    flex: 0 1 auto;
+}
+.tk-workspace .training-application-card__footer > .training-application-card__accept-form:has(label) {
+    flex: 1 1 14rem;
+}
+.tk-workspace .training-application-card__footer .training-application-card__edit > summary {
+    border-color: var(--tk-line);
+    color: var(--tk-violet-ink);
+    background: var(--tk-surface);
+}
+.tk-workspace .job-opportunities__list > .job-opening-card:only-child {
+    grid-column: 1 / -1;
+}
 .tk-workspace :where(.operations-search, .training-applications-filters, .qualification-filters,
     .tesda-provider-tools, .tesda-center-filter, .ui-filter-bar, .users-directory__toolbar) {
     min-width: 0;
@@ -376,4 +415,21 @@ html[data-theme='light'] .auth-legal-dialog-footer, html[data-theme='light'] .au
     .tk-workspace :where(.operations-search__controls input, .messages-page form[method='GET'] input[type='search']) { grid-column: 1; }
     .tk-workspace :where(.operations-search__controls button, .operations-search__controls a,
         .messages-page form[method='GET'] button) { width: 100%; }
+}
+
+/* Keep form controls at a shared 44px height across every role and theme. */
+html body :where(input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']):not([type='range']):not([type='color']):not(.tk-date-picker__native), select:not([multiple])) {
+    box-sizing: border-box;
+    height: 2.75rem !important;
+    min-height: 2.75rem !important;
+    padding-block: 0 !important;
+    line-height: 2.75rem !important;
+}
+html body :where(select:not([multiple])) {
+    padding-inline: .875rem 2.5rem !important;
+    appearance: none;
+    -webkit-appearance: none;
+}
+html body :where(form[data-training-schedule-form], .trainer-courses__form-row, .operations-editor__form, .scholarship-applications > article.operations-card form, .job-opportunities__list > .operations-card details form, .job-applications-list > .job-application-card form.job-application-card__review, .job-candidate-workflow__decisions) {
+    align-items: start;
 }

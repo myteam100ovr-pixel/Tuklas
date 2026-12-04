@@ -7,16 +7,23 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../date_format.dart';
+import '../picked_file_loader.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../workspace_realtime.dart';
 import 'workspace_form.dart';
 
 class OperationsView extends StatefulWidget {
-  const OperationsView({super.key, required this.section, this.initialQuery});
+  const OperationsView({
+    super.key,
+    required this.section,
+    this.initialQuery,
+    this.record,
+  });
 
   final String section;
   final String? initialQuery;
+  final int? record;
 
   @override
   State<OperationsView> createState() => _OperationsViewState();
@@ -29,6 +36,8 @@ class _OperationsViewState extends State<OperationsView> {
   int _page = 1;
   final _search = TextEditingController();
   String _query = '';
+  int? _record;
+  String get _recordQuery => _record == null ? '' : '&record=$_record';
   Timer? _syncTimer;
   bool _syncing = false;
 
@@ -88,6 +97,7 @@ class _OperationsViewState extends State<OperationsView> {
   void initState() {
     super.initState();
     _query = widget.initialQuery?.trim() ?? '';
+    _record = widget.record;
     _search.text = _query;
     _load();
     _syncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
@@ -105,6 +115,7 @@ class _OperationsViewState extends State<OperationsView> {
   void _applySearch() {
     setState(() {
       _query = _search.text.trim();
+      _record = null;
       _page = 1;
     });
     _load();
@@ -121,7 +132,7 @@ class _OperationsViewState extends State<OperationsView> {
           ? ''
           : '&q=${Uri.encodeQueryComponent(_query)}';
       final response = await ApiClient.instance.workspace(
-        '$_path?page=$_page$query',
+        '$_path?page=$_page$query$_recordQuery',
       );
       if (mounted) setState(() => _response = response);
     } catch (error) {
@@ -150,7 +161,7 @@ class _OperationsViewState extends State<OperationsView> {
           ? ''
           : '&q=${Uri.encodeQueryComponent(_query)}';
       final result = await ApiClient.instance.workspace(
-        '$_path?page=$_page$query',
+        '$_path?page=$_page$query$_recordQuery',
       );
       if (mounted) setState(() => _response = result);
     } catch (_) {
@@ -1127,12 +1138,31 @@ class _OperationsViewState extends State<OperationsView> {
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    final selected = await FilePicker.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
-                      allowMultiple: true,
-                      withData: true,
-                    );
+                    FilePickerResult? selected;
+                    try {
+                      selected = await FilePicker.pickFiles(
+                        type: FileType.custom,
+                        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+                        allowMultiple: true,
+                        withData: false,
+                        withReadStream: true,
+                      );
+                    } catch (error, stackTrace) {
+                      debugPrint(
+                        'Scholarship document picker failed: '
+                        '$error\n$stackTrace',
+                      );
+                      if (dialogContext.mounted) {
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              tkL10n(dialogContext).couldNotOpenFiles,
+                            ),
+                          ),
+                        );
+                      }
+                      return;
+                    }
                     if (selected == null || !dialogContext.mounted) return;
                     if (selected.files.length > 5) {
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
@@ -1142,7 +1172,58 @@ class _OperationsViewState extends State<OperationsView> {
                       );
                       return;
                     }
-                    setDialogState(() => documents = selected.files);
+                    final loadedDocuments = <PlatformFile>[];
+                    for (final selectedFile in selected.files) {
+                      try {
+                        final document = await loadPickedFile(
+                          selectedFile,
+                          maximumBytes: 10 * 1024 * 1024,
+                        );
+                        if (!dialogContext.mounted) return;
+                        if (document == null) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                tkL10n(dialogContext)
+                                    .fileCouldNotRead(selectedFile.name),
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        loadedDocuments.add(document);
+                      } on PickedFileTooLargeException {
+                        if (!dialogContext.mounted) return;
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              tkL10n(dialogContext)
+                                  .fileOverTenMb(selectedFile.name),
+                            ),
+                          ),
+                        );
+                        return;
+                      } catch (error, stackTrace) {
+                        debugPrint(
+                          'Could not read scholarship document '
+                          '${selectedFile.name}: $error\n$stackTrace',
+                        );
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                tkL10n(dialogContext)
+                                    .fileCouldNotRead(selectedFile.name),
+                              ),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                    }
+                    if (dialogContext.mounted) {
+                      setDialogState(() => documents = loadedDocuments);
+                    }
                   },
                   icon: const Icon(Icons.attach_file),
                   label: const Text('Attach requirements'),
@@ -1381,6 +1462,7 @@ class _OperationsViewState extends State<OperationsView> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
+          key: PageStorageKey((widget.section, widget.record)),
           padding: const EdgeInsets.all(16),
           children: [
             Padding(
@@ -1642,7 +1724,7 @@ class _OperationsViewState extends State<OperationsView> {
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (_query.isNotEmpty)
+                          if (_query.isNotEmpty || _record != null)
                             IconButton(
                               icon: const Icon(Icons.close),
                               tooltip: 'Clear search',

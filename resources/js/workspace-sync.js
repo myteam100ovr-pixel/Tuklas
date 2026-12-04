@@ -3,8 +3,11 @@ const jobsPage = document.querySelector('[data-live-jobs-url]');
 const jobApplicationsPage = document.querySelector('[data-live-job-applications-url]');
 const documentScannerPage = document.querySelector('[data-document-scanner]');
 let syncing = false;
+let pendingJobSync = false;
 let pendingWorkspaceResource = null;
 let workspaceSyncTimer;
+
+const titleCaseStatus = (status) => status.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const updateNotifications = async () => {
     if (!notificationLink) return;
@@ -135,7 +138,7 @@ const renderJobApplications = (container, applications) => {
         seeker.textContent = `${application.user?.name || 'Career Seeker'} · ${application.user?.email || ''}`;
         const status = document.createElement('span');
         status.className = 'operations-status';
-        status.textContent = application.status === 'reviewing' ? 'Under review' : application.status.replace('_', ' ').replace(/^\w/, (letter) => letter.toUpperCase());
+        status.textContent = application.status === 'reviewing' ? 'Under Review' : titleCaseStatus(application.status);
         identity.append(employer, title, seeker);
         heading.append(identity, status);
         card.append(heading);
@@ -180,11 +183,11 @@ const renderJobApplications = (container, applications) => {
             const statusSelect = document.createElement('select');
             statusSelect.name = 'status';
             statusSelect.required = true;
-            [['reviewing', 'Under review'], ['hired', 'Hired'], ['not_selected', 'Not selected']].forEach(([value, label]) => {
+            [['reviewing', 'Under Review'], ['hired', 'Hired'], ['not_selected', 'Not Selected']].forEach(([value, label]) => {
                 const option = document.createElement('option');
                 option.value = value;
                 option.textContent = label;
-                option.selected = value === application.status;
+                option.defaultSelected = value === application.status;
                 statusSelect.append(option);
             });
             statusLabel.append(statusSelect);
@@ -195,7 +198,7 @@ const renderJobApplications = (container, applications) => {
             reason.name = 'decision_reason';
             reason.minLength = 5;
             reason.maxLength = 3000;
-            reason.value = application.decision_reason || '';
+            reason.defaultValue = application.decision_reason || '';
             reasonLabel.append(reason);
 
             const save = document.createElement('button');
@@ -242,11 +245,15 @@ const updateJobs = async () => {
         const applicationBadge = article.querySelector('[data-my-job-application]');
         const myApplication = (job.applications || [])[0];
         if (applicationBadge && myApplication) {
-            const status = myApplication.status === 'reviewing' ? 'Under review' : myApplication.status.replace('_', ' ').replace(/^\w/, (letter) => letter.toUpperCase());
+            const status = myApplication.status === 'reviewing' ? 'Under Review' : titleCaseStatus(myApplication.status);
             applicationBadge.textContent = `Application ${status}${myApplication.decision_reason ? ` · PESO feedback: ${myApplication.decision_reason}` : ''}`;
         }
         const list = article.querySelector('[data-hiring-list]');
-        if (list) renderHiringList(list, job, jobsPage.dataset.hireCsrf);
+        if (list && workspaceHasActiveInput(list)) {
+            pendingJobSync = true;
+        } else if (list) {
+            renderHiringList(list, job, jobsPage.dataset.hireCsrf);
+        }
     });
 };
 
@@ -261,7 +268,11 @@ const updateJobApplications = async () => {
     const applications = data.applications?.data || [];
     const container = jobApplicationsPage.querySelector('[data-job-applications-list]');
     if (!container) return;
-    renderJobApplications(container, applications);
+    if (workspaceHasActiveInput(container)) {
+        pendingJobSync = true;
+    } else {
+        renderJobApplications(container, applications);
+    }
     const count = jobApplicationsPage.querySelector('[data-job-application-count]');
     if (count) count.textContent = `${data.applications?.total || 0} ${(data.applications?.total || 0) === 1 ? 'application' : 'applications'}`;
 };
@@ -269,6 +280,7 @@ const updateJobApplications = async () => {
 const sync = async () => {
     if (syncing || document.hidden) return;
     syncing = true;
+    pendingJobSync = false;
     try {
         await Promise.allSettled([updateNotifications(), updateJobs(), updateJobApplications()]);
     } finally {
@@ -365,13 +377,34 @@ const applyWorkspaceChange = (event) => {
     }, 350);
 };
 
+const workspaceHasActiveInput = (main) => {
+    if (main.contains(document.activeElement)
+        && document.activeElement?.matches('input, textarea, select, button, [contenteditable="true"]')) {
+        return true;
+    }
+
+    return Boolean(main.querySelector('dialog[open]')) ||
+        [...main.querySelectorAll('form input[name], form textarea[name], form select[name]')].some((field) => {
+            if (field.type === 'hidden' || field.disabled) return false;
+            if (field.type === 'file') return Boolean(field.files?.length);
+            if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked;
+            if (field instanceof HTMLSelectElement) {
+                const defaults = [...field.options].filter((option) => option.defaultSelected);
+                if (defaults.length === 0 && !field.multiple) return field.selectedIndex > 0;
+                return [...field.options].some((option) => option.selected !== option.defaultSelected);
+            }
+            return field.value !== field.defaultValue;
+        });
+};
+
 const refreshCurrentPage = async (resource) => {
     const main = document.querySelector('#main-content');
     if (!main || !resource || !resourcesForCurrentPage().has(resource)) {
         return;
     }
 
-    if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) {
+    if (workspaceHasActiveInput(main)) {
+        pendingWorkspaceResource = resource;
         return;
     }
 
@@ -379,12 +412,9 @@ const refreshCurrentPage = async (resource) => {
         return;
     }
 
-    if ([...main.querySelectorAll('input[type="file"]')].some((input) => input.files?.length)) {
-        return;
-    }
-
+    const pageUrl = window.location.href;
     try {
-        const response = await fetch(window.location.href, {
+        const response = await fetch(pageUrl, {
             cache: 'no-store',
             credentials: 'same-origin',
             headers: { Accept: 'text/html' },
@@ -392,7 +422,12 @@ const refreshCurrentPage = async (resource) => {
         if (!response.ok) throw new Error('Workspace refresh failed.');
 
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (window.location.href !== pageUrl || !main.isConnected) return;
         updateHeader(page);
+        if (workspaceHasActiveInput(main)) {
+            pendingWorkspaceResource = resource;
+            return;
+        }
         const nextMain = page.querySelector('#main-content');
         if (!nextMain) return;
 
@@ -400,20 +435,7 @@ const refreshCurrentPage = async (resource) => {
             return;
         }
 
-        const preservedValues = [...main.querySelectorAll('input:not([type="file"]), textarea, select')]
-            .filter((field) => field.name || field.id)
-            .map((field) => ({
-                selector: field.id ? `#${CSS.escape(field.id)}` : `[name="${CSS.escape(field.name)}"]`,
-                value: field.value,
-                checked: field.checked,
-            }));
         main.innerHTML = nextMain.innerHTML;
-        preservedValues.forEach(({ selector, value, checked }) => {
-            const field = main.querySelector(selector);
-            if (!field) return;
-            field.value = value;
-            if ('checked' in field) field.checked = checked;
-        });
         window.dispatchEvent(new CustomEvent('tuklas:content-refreshed', { detail: { main } }));
     } catch {
         // Keep the current screen usable and retry on the next live change or reconnect.
@@ -441,6 +463,7 @@ document.addEventListener('submit', (event) => {
     }
 }, true);
 document.addEventListener('focusout', () => {
+    if (pendingJobSync) setTimeout(sync, 0);
     if (pendingWorkspaceResource) {
         if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) {
             return;
@@ -495,6 +518,8 @@ jobsPage?.addEventListener('submit', async (event) => {
         if (!response.ok) throw new Error(result.message || 'Could not record hiring.');
         status.textContent = result.message;
         status.hidden = false;
+        form.reset();
+        button.blur();
         await sync();
     } catch (error) {
         status.textContent = error.message || 'Could not record hiring.';

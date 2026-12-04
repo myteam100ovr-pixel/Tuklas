@@ -74,8 +74,33 @@ flutter build apk --release --dart-define=API_BASE=https://YOUR_DOMAIN/api/mobil
 
 The resulting APK is at
 `build/app/outputs/flutter-apk/app-release.apk`. Install it on a device to try
-the app. The current Android release build uses the debug signing key; configure
-a private release key before app store distribution.
+the app. Local builds use the debug signing key and are for testing only.
+
+## Publish Android updates
+
+The `Build and publish Android APK` GitHub Actions workflow builds and uploads
+signed releases to the `app-updates/` prefix of an S3 bucket. It runs on pushes
+to `main` that change `tuklas_mobile/` or the workflow, and can also be started
+manually from `main`.
+
+Configure these GitHub Actions repository variables:
+
+- `PUBLIC_APP_URL`: the app's public HTTPS origin.
+- `AWS_ROLE_ARN`: an AWS IAM role trusted for this repository's GitHub Actions
+  OIDC identity.
+- `AWS_REGION`: the bucket's AWS region.
+- `MOBILE_RELEASE_BUCKET`: the release bucket name.
+
+Configure the existing Android signing secrets:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, and
+`ANDROID_STORE_PASSWORD`. Restrict the OIDC role to writing objects under
+`app-updates/` in this bucket.
+
+Route `PUBLIC_APP_URL/app-updates/*` through HTTPS to this S3 prefix (typically
+using CloudFront with private bucket access). The manifest and APK must be
+served from the same host because the app verifies that host before offering
+an update. Configure the CDN to revalidate `latest.json`; versioned APK files
+can be cached as immutable objects.
 
 Before messaging can work, deploy the Laravel code that provides the mobile
 messages endpoints and run `php artisan migrate --force` on the server. This

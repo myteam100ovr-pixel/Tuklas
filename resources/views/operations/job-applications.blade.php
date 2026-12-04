@@ -16,7 +16,7 @@
                         <h2>{{ $application->job->title }}</h2>
                         <p>{{ $application->user->name }} · {{ $application->user->email }}</p>
                     </div>
-                    <span class="operations-status">{{ ucfirst($application->status) }}</span>
+                    <span class="operations-status">{{ \Illuminate\Support\Str::headline($application->status) }}</span>
                 </div>
 
                 <p class="job-application-card__date">Submitted {{ $application->created_at->format('M j, Y · g:i A') }}</p>
@@ -46,9 +46,9 @@
                         @method('PUT')
                         <label>{{ __('Status') }}
                             <select name="status" required>
-                                <option value="reviewing" @selected($application->status === 'reviewing')>Under review</option>
+                                <option value="reviewing" @selected($application->status === 'reviewing')>Under Review</option>
                                 <option value="hired">Hired</option>
-                                <option value="not_selected">Not selected</option>
+                                <option value="not_selected">Not Selected</option>
                             </select>
                         </label>
                         <label>Feedback for the Career Seeker <span>Required if not selected</span>

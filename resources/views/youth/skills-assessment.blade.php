@@ -29,7 +29,12 @@
             @if ($assessmentComplete)
                 <p>{{ __('These suggestions use published Tuklas listings and your selected interests and self-reported skills. Skill overlaps are based on the listed skills for each career path; they are not qualifications or hiring probabilities.') }}</p>
                 <div class="assessment-recommendation-grid">
-                    @foreach (['work' => ['Work opportunities', 'No current verified job matches yet.'], 'careers' => ['Career paths', 'No published career paths match yet.'], 'training' => ['Training programs', 'No published training programs match yet.']] as $key => [$title, $empty])
+                    @foreach ([
+                        'work' => ['Work opportunities', 'No current verified job matches yet.', 'opportunities.index', 'Browse job opportunities'],
+                        'careers' => ['Career paths', 'No published career paths match yet.', 'careers.index', 'Browse career paths'],
+                        'training' => ['Training programs', 'No published training programs match yet.', 'tesda.index', 'Browse TESDA programs'],
+                        'scholarships' => ['Scholarships', 'No available scholarship matches yet.', 'scholarships.index', 'Browse scholarships'],
+                    ] as $key => [$title, $empty, $catalogRoute, $catalogLabel])
                         <section class="assessment-recommendation-card" aria-labelledby="recommendation-{{ $key }}-title">
                             <h3 id="recommendation-{{ $key }}-title">{{ $title }}</h3>
                             @forelse ($starterRecommendations[$key] ?? [] as $recommendation)
@@ -46,7 +51,7 @@
                                 </article>
                             @empty
                                 <p class="assessment-recommendation-empty">{{ $empty }} Explore the full catalog for other options.</p>
-                                @if ($key === 'work')<a href="{{ route('opportunities.index') }}">{{ __('Browse job opportunities') }} <span aria-hidden="true">↗</span></a>@elseif ($key === 'careers')<a href="{{ route('careers.index') }}">{{ __('Browse career paths') }} <span aria-hidden="true">↗</span></a>@else<a href="{{ route('tesda.index') }}">{{ __('Browse TESDA programs') }} <span aria-hidden="true">↗</span></a>@endif
+                                <a href="{{ route($catalogRoute) }}">{{ __($catalogLabel) }} <span aria-hidden="true">↗</span></a>
                             @endforelse
                         </section>
                     @endforeach

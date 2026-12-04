@@ -19,7 +19,8 @@ class AiContextService
         preg_match_all('/[\pL\pN]{3,}/u', mb_strtolower($search), $matches);
         $searchTerms = collect($matches[0] ?? [])
             ->reject(fn (string $term): bool => in_array($term, ['the', 'and', 'for', 'with', 'from', 'that', 'this', 'what', 'where', 'can', 'you', 'me', 'my', 'near', 'find', 'show', 'give', 'please', 'current', 'latest', 'available', 'job', 'jobs', 'course', 'courses', 'scholarship', 'scholarships', 'training', 'tesda', 'career', 'careers', 'recommend', 'recommendation', 'recommendations'], true))
-            ->unique()->take(4)->values()->all();
+            ->reject(fn (string $term): bool => in_array($term, ['anu', 'ano', 'mga', 'meron', 'mayroon', 'para', 'naman', 'puwede', 'pwede', 'hanap', 'hanapin', 'paano', 'saan', 'trabaho', 'kurso', 'iskolarship', 'tuklas'], true))
+            ->unique()->take(6)->values()->all();
         $isStaff = $user->hasRole(Role::Admin, Role::TesdaAdmin);
         $isScopedTesda = $user->isCenterScopedTesda();
 
@@ -38,7 +39,7 @@ class AiContextService
                             ->where('title', 'like', '%'.$term.'%')
                             ->orWhere('nc_level', 'like', '%'.$term.'%')
                             ->orWhere('description', 'like', '%'.$term.'%')
-                            ->orWhereHas('center', fn ($center) => $center->where('name', 'like', '%'.$term.'%')));
+                            ->orWhereHas('center', fn ($center) => $center->where('name', 'like', '%'.$term.'%')->orWhere('address', 'like', '%'.$term.'%')));
                     }
                 });
             })
@@ -49,7 +50,7 @@ class AiContextService
                 ->withCount(['applications as accepted_count' => fn ($applications) => $applications->where('status', 'accepted')])])
             ->orderBy('title')
             ->limit(8)
-            ->get(['id', 'title', 'nc_level', 'description', 'requirements', 'training_center_id']);
+            ->get(['id', 'title', 'nc_level', 'description', 'requirements', 'duration_days', 'training_center_id']);
 
         $scholarships = Scholarship::query()
             ->published()
@@ -99,7 +100,7 @@ class AiContextService
 
         $links = $this->staticLinks($user);
         $courseRecords = $courses->map(function (TrainingProgram $course) use (&$links): array {
-            $link = $this->recordLink('course', $course->id, $course->title, route('tesda.index', ['q' => $course->title], false), '/courses?q='.rawurlencode($course->title));
+            $link = $this->recordLink('course', $course->id, $course->title, route('tesda.index', ['record' => $course->id], false), '/courses?record='.$course->id);
             $links[] = $link;
             $openSessions = $course->sessions->map(fn (TrainingSession $session): array => [
                 'starts_at' => $session->starts_at?->toIso8601String(),
@@ -125,7 +126,7 @@ class AiContextService
         })->all();
 
         $scholarshipRecords = $scholarships->map(function (Scholarship $scholarship) use (&$links): array {
-            $link = $this->recordLink('scholarship', $scholarship->id, $scholarship->title, route('scholarships.index', ['q' => $scholarship->title], false), '/scholarships?q='.rawurlencode($scholarship->title));
+            $link = $this->recordLink('scholarship', $scholarship->id, $scholarship->title, route('scholarships.index', ['record' => $scholarship->id], false), '/scholarships?record='.$scholarship->id);
             $links[] = $link;
 
             return [
@@ -146,7 +147,7 @@ class AiContextService
         })->all();
 
         $jobRecords = $jobs->map(function (JobOpportunity $job) use (&$links): array {
-            $link = $this->recordLink('job', $job->id, $job->title, route('opportunities.index', ['q' => $job->title], false), '/jobs?q='.rawurlencode($job->title));
+            $link = $this->recordLink('job', $job->id, $job->title, route('opportunities.index', ['record' => $job->id], false), '/jobs?record='.$job->id);
             $links[] = $link;
 
             return [

@@ -10,7 +10,7 @@
     @forelse ($centers as $center)<article class="operations-card"><h2>{{ $center->name }} <span class="operations-status">{{ $center->type }}</span></h2><p>{{ $center->address }}</p><p>{{ $center->contact_email }} {{ $center->contact_phone }}</p>
         <section aria-label="{{ $center->name }} program offerings"><h3>Program offerings <span class="operations-status">{{ $center->programs->count() }}</span></h3>
             @forelse ($center->programs as $program)
-                <p><strong>{{ $program->title }}</strong> · {{ $program->duration_days ? $program->duration_days.' training days' : 'Duration not specified' }} @if ($canManage)<span class="operations-status">{{ ucfirst($program->status) }}</span>@endif</p>
+                <p><strong>{{ $program->title }}</strong> · {{ $program->duration_days ? $program->duration_days.' training days' : 'Duration not specified' }} @if ($canManage)<span class="operations-status">{{ \Illuminate\Support\Str::headline($program->status) }}</span>@endif</p>
                 @if ($canManage)
                     <details><summary>Edit course</summary>
                         @include('operations.center-program-form', ['center' => $center, 'program' => $program])
