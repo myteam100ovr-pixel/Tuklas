@@ -50,6 +50,46 @@
 .tk-modal-confirm__copy { display:grid; gap:.65rem; min-width:0; }
 .tk-modal-confirm__copy h3 { margin:0; color:var(--ink); font-size:1.05rem; font-weight:600; }
 .tk-modal-confirm__copy > div { color:var(--ink-2); font-size:.88rem; line-height:1.55; }
+
+/* Shared page rhythm for searchable lists across workspace roles. */
+body.tk-workspace :is(.suite-heading, .workspace-heading, .operations-heading, .tesda-intro) {
+    min-width: 0;
+    gap: clamp(.75rem, 1.5vw, 1.25rem);
+}
+
+body.tk-workspace :is(.operations-search, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) {
+    min-width: 0;
+    gap: .75rem;
+    padding: clamp(.75rem, 1.2vw, 1rem);
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    background: var(--surface);
+}
+
+body.tk-workspace :is(.operations-search__controls, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) :is(input, select, button, a) {
+    min-height: 2.75rem;
+    border-radius: .7rem;
+}
+
+body.tk-workspace :is(.operations-search__controls, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) :is(input, select) {
+    min-width: 0;
+    border-color: var(--input-line, var(--line));
+    background: var(--input-surface, var(--surface-2));
+    color: var(--ink);
+}
+
+body.tk-workspace :is(.operations-search__controls, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+body.tk-workspace :is(.ui-record-card, .operations-card, .qualification-card, .tesda-provider-card, .trainer-courses__card) {
+    min-width: 0;
+    border-radius: .9rem;
+}
+
 @media (max-width:640px) {
     .ui-status-pills { overflow-x:auto; flex-wrap:nowrap; padding:0 0 .3rem; scrollbar-width:thin; }
     .ui-status-pill { flex:0 0 auto; }
@@ -57,4 +97,5 @@
     .ui-modal__backdrop { align-items:end; padding:.5rem; }
     .ui-modal__dialog { max-height:92vh; }
     .ui-modal__content { padding:1rem; }
+    body.tk-workspace :is(.operations-search, .training-applications-filters, .qualification-filters, .tesda-provider-tools, .tesda-center-filter) { padding:.75rem; }
 }

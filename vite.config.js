@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/landing.js',
                 'resources/css/ui.css',
                 'resources/css/system-ui.css',
+                'resources/css/scanner.css',
                 'resources/css/auth.css',
                 'resources/js/ui.js',
             ],

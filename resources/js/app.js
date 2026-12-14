@@ -1,11 +1,7 @@
-import './theme.js';
-import './document-scanner.js';
-import './career-chat.js';
+if (document.querySelector('[data-document-scanner]')) {
+    void import('./document-scanner.js');
+}
 
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allow your team to quickly build robust real-time web applications.
- */
-
-import './echo';
+if (document.querySelector('[data-career-chat]')) {
+    void import('./career-chat.js');
+}

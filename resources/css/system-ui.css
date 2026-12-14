@@ -10,8 +10,8 @@
     --tk-violet-soft: #211b36;
     --tk-violet-ink: #c4b5fd;
     --tk-text: #f8f7fb;
-    --tk-secondary: #d7d4e2;
-    --tk-muted: #9e9ab0;
+    --tk-secondary: #e3e0eb;
+    --tk-muted: #b5b1c1;
 }
 
 html[data-theme='light'] {
@@ -25,13 +25,13 @@ html[data-theme='light'] {
     --tk-violet-soft: #f0eafd;
     --tk-violet-ink: #5b21b6;
     --tk-text: #17151d;
-    --tk-secondary: #393449;
-    --tk-muted: #625d70;
+    --tk-secondary: #352f41;
+    --tk-muted: #514b5d;
 }
 
 html { color-scheme: dark; background: var(--tk-canvas); }
 html[data-theme='light'] { color-scheme: light; }
-body.tk-body { min-width: 320px; background: var(--tk-canvas); color: var(--tk-text); }
+body.tk-body { min-width: 320px; background: var(--tk-canvas); color: var(--tk-text); line-height: 1.55; }
 
 /* All signed-in screens, including older dashboard and operation templates. */
 body.tk-workspace {
@@ -66,6 +66,14 @@ body.tk-workspace {
 .tk-workspace :where(.suite-heading, .workspace-heading, .operations-heading, .tesda-intro) {
     min-width: 0; border-color: var(--tk-line); color: var(--tk-text);
 }
+.tk-workspace :where(.tk-tab, .role-dashboard__nav a, .role-dashboard__nav span) { font-size: .84rem; }
+.tk-workspace :where(.role-dashboard__role, .role-dashboard__eyebrow, .role-dashboard__section-label,
+    .role-dashboard__card-status, .role-dashboard__summary-card span, .role-dashboard__panel-heading p,
+    .role-dashboard__plan-label, .role-dashboard__action-copy small, .suite-heading .workspace-eyebrow,
+    .tesda-eyebrow, .assessment-kicker) { font-size: .76rem; }
+.tk-workspace :where(.role-dashboard__role, .role-dashboard__summary-card span, .role-dashboard__panel-heading p,
+    .role-dashboard__action-copy small, .suite-description, .workspace-description,
+    .operations-page__intro, .tesda-note, .assessment-page > p) { line-height: 1.55; }
 .tk-workspace :where(.suite-heading h1, .workspace-heading h1, .operations-heading h1, .tesda-intro h1, .assessment-page h1) {
     color: var(--tk-text); font-weight: 650; letter-spacing: -.045em; text-wrap: balance;
 }
@@ -197,7 +205,7 @@ html[data-theme='light'] .auth-legal-dialog-footer, html[data-theme='light'] .au
     .tk-workspace .tk-sidebar { position: relative; width: 100%; padding: 18px 16px 0; border-right: 0; border-bottom: 1px solid var(--tk-line); overflow: visible; }
     .tk-workspace .tk-brand { padding-inline: 2px; font-size: 1.5rem; }
     .tk-workspace .tk-tabs--workspace { flex-direction: row; overflow-x: auto; margin: 18px 0 0; gap: 4px; padding-bottom: 8px; }
-    .tk-workspace .tk-tabs--workspace .tk-tab { flex: 0 0 auto; min-height: 42px; padding: 10px 12px; font-size: .75rem; }
+    .tk-workspace .tk-tabs--workspace .tk-tab { flex: 0 0 auto; min-height: 42px; padding: 10px 12px; font-size: .82rem; }
     .tk-workspace .tk-sidebar > .tk-nav-caption, .tk-workspace .tk-sidebar-guide, .tk-workspace .tk-sidebar-role { display: none; }
     .tk-workspace .tk-head { position: sticky; top: 0; z-index: 40; min-height: 58px; padding: .65rem 1rem; }
     .tk-workspace .tk-main { padding: 1rem 1rem 6rem; }

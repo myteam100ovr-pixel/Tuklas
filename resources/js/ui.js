@@ -1,18 +1,27 @@
 import './locale.js';
-import './admin-user-password.js';
-import './admin-user-role.js';
 import './theme.js';
-import './tesda-catalog.js';
-import './career-chat.js';
-import './echo.js';
-import './direct-messages.js';
-import './auth-carousel.js';
-import './auth-legal-dialog.js';
-import './assessment-walkthrough.js';
-import './scholarship-review.js';
-import './workspace-sync.js';
-import './training-schedule.js';
-import './date-time-picker.js';
+
+const loadFeature = (selector, load) => {
+    if (document.querySelector(selector)) void load();
+};
+
+loadFeature('[data-password-strength-form]', () => import('./admin-user-password.js'));
+loadFeature('[data-tesda-account-form]', () => import('./admin-user-role.js'));
+loadFeature('[data-qualification-catalog], [data-provider-directory]', () => import('./tesda-catalog.js'));
+loadFeature('[data-career-chat]', () => import('./career-chat.js'));
+loadFeature('[data-auth-carousel]', () => import('./auth-carousel.js'));
+loadFeature('[data-legal-open]', () => import('./auth-legal-dialog.js'));
+loadFeature('[data-assessment-walkthrough]', () => import('./assessment-walkthrough.js'));
+loadFeature('[data-scholarship-review-form], [data-review-edit]', () => import('./scholarship-review.js'));
+loadFeature('[data-training-schedule-form]', () => import('./training-schedule.js'));
+loadFeature('input[type="date"], input[type="datetime-local"], input[type="time"]', () => import('./date-time-picker.js'));
+
+if (document.body.classList.contains('tk-workspace') && document.body.hasAttribute('data-workspace-user')) {
+    void import('./echo.js').then(() => {
+        void import('./workspace-sync.js');
+        loadFeature('[data-message-thread]', () => import('./direct-messages.js'));
+    });
+}
 
 const initializeRegistrationLocation = (root = document) => {
     const locationFields = root.querySelector('[data-registration-location]');

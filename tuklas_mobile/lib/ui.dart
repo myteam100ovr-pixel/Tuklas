@@ -98,31 +98,41 @@ class TkPageHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            eyebrow,
-            style: tkText(
-              context,
-              size: 10,
-              weight: 600,
-              spacing: 1.5,
-              color: TkColors.of(context).taskMeta,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: tkText(
-              context,
-              size: 30,
-              weight: 600,
-              spacing: -1,
-              height: 1.15,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final titleSize = constraints.maxWidth < 340
+              ? 25.0
+              : constraints.maxWidth < 420
+              ? 28.0
+              : 30.0;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                eyebrow,
+                style: tkText(
+                  context,
+                  size: 10,
+                  weight: 600,
+                  spacing: 1.5,
+                  color: TkColors.of(context).taskMeta,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: tkText(
+                  context,
+                  size: titleSize,
+                  weight: 600,
+                  spacing: -1,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -146,7 +156,7 @@ class TkCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: c.line),
         boxShadow: c.isDark
             ? null
@@ -168,7 +178,7 @@ class TkFilterPanel extends StatelessWidget {
   const TkFilterPanel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.all(14),
   });
 
   final Widget child;
