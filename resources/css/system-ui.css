@@ -87,6 +87,7 @@ body.tk-workspace {
 .tk-workspace :where(.suite-heading h1, .workspace-heading h1, .operations-heading h1, .tesda-intro h1, .assessment-page h1) {
     color: var(--tk-text); font-weight: 650; letter-spacing: -.045em; text-wrap: balance;
 }
+.tk-workspace .tesda-directory .tesda-intro h1 { color: #fff; }
 .tk-workspace :where(.suite-heading h1 > span, .workspace-heading h1 > span) { color: var(--tk-violet); }
 .tk-workspace :where(.workspace-eyebrow, .suite-heading .workspace-eyebrow, .tesda-eyebrow, .assessment-kicker) {
     color: var(--tk-violet-ink); font-size: .68rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase;
