@@ -38,7 +38,7 @@ class MobileAuthController extends Controller
         ]);
 
         $registrationData = $request->only([
-            'name', 'first_name', 'middle_initial', 'last_name', 'contact_number', 'barangay', 'date_of_birth', 'email', 'password', 'password_confirmation', 'terms',
+            'name', 'first_name', 'middle_initial', 'last_name', 'contact_number', 'municipality', 'barangay', 'date_of_birth', 'email', 'password', 'password_confirmation', 'terms',
         ]);
         $registrationData['email'] = Str::lower(trim((string) ($registrationData['email'] ?? '')));
         $user = $createUser->create($registrationData);

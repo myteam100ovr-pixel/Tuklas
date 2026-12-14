@@ -73,6 +73,7 @@ class UserController extends Controller
 
             if ($data['role'] === Role::Youth->value) {
                 $account->youthProfile()->create([
+                    'municipality' => $data['municipality'] ?? null,
                     'contact_number' => $data['contact_number'] ?? null,
                     'barangay' => $data['barangay'] ?? null,
                 ]);
@@ -123,6 +124,7 @@ class UserController extends Controller
 
             if ($data['role'] === Role::Youth->value) {
                 $user->youthProfile()->updateOrCreate([], [
+                    'municipality' => $data['municipality'] ?? null,
                     'contact_number' => $data['contact_number'] ?? null,
                     'barangay' => $data['barangay'] ?? null,
                 ]);
@@ -194,6 +196,12 @@ class UserController extends Controller
     /** @return array<string, mixed> */
     private function validatedData(Request $request, ?User $account = null): array
     {
+        if ($request->routeIs('mobile.*') && $request->filled('barangay') && blank($request->input('municipality'))
+            && preg_match('/^(.+),\s*(Bugallon|Lingayen)$/', (string) $request->input('barangay'), $location) === 1
+            && in_array($location[1], config('pangasinan_locations.'.$location[2], []), true)) {
+            $request->merge(['municipality' => $location[2], 'barangay' => $location[1]]);
+        }
+
         return $request->validate([
             'first_name' => ['required', 'string', 'max:127'],
             'middle_initial' => ['nullable', 'string', 'max:10'],
@@ -240,7 +248,20 @@ class UserController extends Controller
                 },
             ],
             'contact_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]*$/'],
-            'barangay' => ['nullable', 'string', 'max:100'],
+            'municipality' => [
+                Rule::requiredIf(! $request->routeIs('mobile.*') && $request->input('role') === Role::Youth->value && (bool) $request->input('is_active')),
+                'nullable',
+                Rule::in(array_keys(config('pangasinan_locations', []))),
+            ],
+            'barangay' => [
+                Rule::requiredIf(! $request->routeIs('mobile.*') && $request->input('role') === Role::Youth->value && (bool) $request->input('is_active')),
+                'nullable',
+                'string',
+                'max:100',
+                ...($request->routeIs('mobile.*') && blank($request->input('municipality'))
+                    ? []
+                    : [Rule::in(config('pangasinan_locations.'.($request->input('municipality') ?? ''), []))]),
+            ],
         ], [
             'password' => 'Use 12 to 72 characters, including uppercase and lowercase letters, a number, and a symbol.',
             'training_center_id.required' => 'Select a training center for a Center TESDA account.',

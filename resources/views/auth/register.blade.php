@@ -27,25 +27,7 @@
                 <x-input id="email" class="auth-input" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="you@example.com" />
             </div>
 
-            <div class="auth-name-row" data-registration-location
-                data-stored-location="{{ old('barangay') }}">
-                <div class="auth-field">
-                    <x-label for="municipality" value="{{ __('Municipality') }}" class="auth-label" />
-                    <select id="municipality" class="auth-input auth-select" required autocomplete="address-level2">
-                        <option value="" selected disabled>{{ __('Choose municipality') }}</option>
-                        <option value="Bugallon" data-barangays="Angarian|Asinan|Banaga|Bacabac|Bolaoen|Buenlag|Cabayaoasan|Cayanga|Gueset|Hacienda|Laguit Centro|Laguit Padilla|Magtaking|Pangascasan|Pantal|Poblacion|Polong|Portic|Salasa|Salomague Norte|Salomague Sur|Samat|San Francisco|Umanday">Bugallon</option>
-                        <option value="Lingayen" data-barangays="Aliwekwek|Baay|Balangobong|Balococ|Bantayan|Basing|Capandanan|Domalandan Center|Domalandan East|Domalandan West|Dorongan|Dulag|Estanza|Lasip|Libsong East|Libsong West|Malawa|Malimpuec|Maniboc|Matalava|Naguelguel|Namolan|Pangapisan North|Pangapisan Sur|Poblacion|Quibaol|Rosario|Sabangan|Talogtog|Tonton|Tumbar|Wawa">Lingayen</option>
-                    </select>
-                </div>
-
-                <div class="auth-field">
-                    <x-label for="barangay_selection" value="{{ __('Barangay') }}" class="auth-label" />
-                    <select id="barangay_selection" class="auth-input auth-select" required autocomplete="address-level3" disabled>
-                        <option value="" selected disabled>{{ __('Choose town first') }}</option>
-                    </select>
-                    <input id="barangay" type="hidden" name="barangay" value="{{ old('barangay') }}" />
-                </div>
-            </div>
+            <x-ui.pangasinan-location-fields wrapper-class="auth-name-row" field-class="auth-field" input-class="auth-input auth-select" />
 
             <div class="auth-name-row">
                 <div class="auth-field">

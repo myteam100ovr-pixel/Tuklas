@@ -20,12 +20,9 @@
             @error('date_of_birth')<p class="field-error">{{ $message }}</p>@enderror
         </div>
 
+        <x-ui.pangasinan-location-fields :municipality="$yp?->municipality" :barangay="$yp?->barangay" />
+
         <div class="field-row">
-            <div class="field">
-                <label class="label" for="barangay">{{ __('Barangay') }}</label>
-                <input class="input" id="barangay" name="barangay" type="text" maxlength="100" value="{{ old('barangay', $yp?->barangay) }}" placeholder="Barangay in Bugallon">
-                @error('barangay')<p class="field-error">{{ $message }}</p>@enderror
-            </div>
             <div class="field">
                 <label class="label" for="contact_number">{{ __('Contact number') }}</label>
                 <input class="input" id="contact_number" name="contact_number" type="tel" maxlength="30" value="{{ old('contact_number', $yp?->contact_number) }}">

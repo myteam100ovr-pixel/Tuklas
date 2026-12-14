@@ -27,6 +27,7 @@ class YouthProfileController extends Controller
                 'date_of_birth' => $user->date_of_birth?->toDateString(),
             ],
             'profile' => [
+                'municipality' => $profile?->municipality,
                 'barangay' => $profile?->barangay,
                 'contact_number' => $profile?->contact_number,
                 'educational_attainment' => $profile?->educational_attainment,
@@ -46,6 +47,12 @@ class YouthProfileController extends Controller
     {
         $user = $request->user();
 
+        if ($request->routeIs('mobile.*') && $request->filled('barangay') && blank($request->input('municipality'))
+            && preg_match('/^(.+),\s*(Bugallon|Lingayen)$/', (string) $request->input('barangay'), $location) === 1
+            && in_array($location[1], config('pangasinan_locations.'.$location[2], []), true)) {
+            $request->merge(['municipality' => $location[2], 'barangay' => $location[1]]);
+        }
+
         $data = $request->validate([
             'date_of_birth' => ['bail', 'required', 'date', function ($attribute, $value, $fail) {
                 $age = Carbon::parse($value)->age;
@@ -53,7 +60,13 @@ class YouthProfileController extends Controller
                     $fail('Tuklas is for Career Seekers aged 18 to 30.');
                 }
             }],
-            'barangay' => ['nullable', 'string', 'max:100'],
+            'municipality' => ['sometimes', 'nullable', Rule::in(array_keys(config('pangasinan_locations', [])))],
+            'barangay' => [
+                'sometimes', 'nullable', 'string', 'max:100',
+                ...($request->filled('municipality')
+                    ? [Rule::in(config('pangasinan_locations.'.$request->input('municipality'), []))]
+                    : []),
+            ],
             'contact_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]*$/'],
             'educational_attainment' => ['nullable', Rule::in(YouthProfile::EDUCATION)],
             'employment_status' => ['nullable', Rule::in(YouthProfile::EMPLOYMENT)],

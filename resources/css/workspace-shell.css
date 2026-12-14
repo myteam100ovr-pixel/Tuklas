@@ -119,7 +119,7 @@ html[data-theme="light"] body.tk-workspace {
 .tk-workspace .document-scanner__submit { background:#7c3aed; color:#fff; }
 .tk-workspace .tbl-t th { padding:12px; background:var(--surface-2); font-weight:500; }
 .tk-workspace .tbl-t td { padding:15px 12px; }
-.tk-workspace h1,.tk-workspace h2,.tk-workspace h3,.tk-workspace h4 { font-family:'DM Sans',var(--font); }
+.tk-workspace h1,.tk-workspace h2,.tk-workspace h3,.tk-workspace h4 { font-family:var(--font); }
 .tk-workspace .tk-main > *,.tk-workspace .chart-main,.tk-workspace .task-body,.tk-workspace .cell > div { min-width:0; }
 .tk-workspace .card-head { flex-wrap:wrap; align-items:flex-start; }
 .tk-workspace .card-head h2 { line-height:1.4; }
@@ -247,7 +247,7 @@ html[data-theme="light"] body.tk-workspace {
 .tk-workspace .workspace-heading h1 { font-weight:600; }
 .tk-workspace .workspace-heading-description { max-width:60ch; }
 .tk-workspace .workspace-stats article { border-radius:16px; box-shadow:0 2px 8px rgb(20 10 60 / .03); }
-.tk-workspace .workspace-stats strong { font-family:'DM Sans',var(--font); font-variant-numeric:tabular-nums; font-weight:600; }
+.tk-workspace .workspace-stats strong { font-family:var(--font); font-variant-numeric:tabular-nums; font-weight:600; }
 .tk-workspace .workspace-focus { border-radius:16px; background:linear-gradient(110deg,var(--surface-2),var(--surface)); border-left:4px solid var(--violet); }
 .tk-workspace .workspace-focus > div:not(.workspace-focus-icon) { min-width:0; }
 .tk-workspace .workspace-sections { gap:8px; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
@@ -325,7 +325,7 @@ html[data-theme="light"] body.tk-workspace {
     background:linear-gradient(150deg, var(--surface), color-mix(in srgb, var(--violet) 2.5%, var(--surface)));
 }
 .tk-workspace .workspace-stats article > div { font-size:.82rem; }
-.tk-workspace .workspace-stat-number { border-radius:50%; font-family:'DM Sans',var(--font); font-size:.65rem; }
+.tk-workspace .workspace-stat-number { border-radius:50%; font-family:var(--font); font-size:.65rem; }
 .tk-workspace .workspace-stats strong { margin-block:.8rem .45rem; font-size:clamp(1.8rem, 2.5vw, 2.25rem); }
 .tk-workspace .workspace-focus { min-height:8rem; }
 .tk-workspace .workspace-focus h2 { font-weight:600; }

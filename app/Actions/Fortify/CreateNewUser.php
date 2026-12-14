@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
 
@@ -36,12 +37,28 @@ class CreateNewUser implements CreatesNewUsers
         $registrationDetails = null;
 
         if (array_key_exists('first_name', $input) || array_key_exists('last_name', $input) || array_key_exists('middle_initial', $input) || ! array_key_exists('name', $input)) {
+            if (blank($input['municipality'] ?? null) && preg_match('/^(.+),\s*(Bugallon|Lingayen)$/', (string) ($input['barangay'] ?? ''), $location) === 1) {
+                $municipalityBarangays = config('pangasinan_locations.'.$location[2], []);
+
+                if (in_array($location[1], $municipalityBarangays, true)) {
+                    $input['municipality'] = $location[2];
+                    $input['barangay'] = $location[1];
+                }
+            }
+
+            $mobileRegistration = request()->routeIs('mobile.*');
             $registrationDetails = Validator::make($input, [
                 'first_name' => ['required', 'string', 'max:127'],
                 'last_name' => ['required', 'string', 'max:127'],
                 'middle_initial' => ['nullable', 'string', 'max:10'],
                 'contact_number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]*$/'],
-                'barangay' => ['required', 'string', 'max:100'],
+                'municipality' => [$mobileRegistration ? 'nullable' : 'required', Rule::in(array_keys(config('pangasinan_locations', [])))],
+                'barangay' => [
+                    'required', 'string', 'max:100',
+                    ...($mobileRegistration && blank($input['municipality'] ?? null)
+                        ? []
+                        : [Rule::in(config('pangasinan_locations.'.($input['municipality'] ?? ''), []))]),
+                ],
             ])->validate();
 
             $input['name'] = collect([
@@ -72,6 +89,7 @@ class CreateNewUser implements CreatesNewUsers
 
             if (isset($registrationDetails)) {
                 $user->youthProfile()->create([
+                    'municipality' => filled($registrationDetails['municipality'] ?? null) ? trim($registrationDetails['municipality']) : null,
                     'contact_number' => trim($registrationDetails['contact_number']),
                     'barangay' => trim($registrationDetails['barangay']),
                 ]);

@@ -22,7 +22,7 @@ class YouthProfile extends Model
     public const EMPLOYMENT = ['Student', 'Employed', 'Self-employed', 'Unemployed', 'Out of school'];
 
     protected $fillable = [
-        'barangay', 'contact_number', 'educational_attainment', 'employment_status',
+        'municipality', 'barangay', 'contact_number', 'educational_attainment', 'employment_status',
         'livelihood_interests', 'interests', 'skills', 'credentials', 'assessment_preferences',
         'guardian_name', 'guardian_relationship', 'guardian_contact',
     ];

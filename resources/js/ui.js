@@ -23,59 +23,47 @@ if (document.body.classList.contains('tk-workspace') && document.body.hasAttribu
     });
 }
 
-const initializeRegistrationLocation = (root = document) => {
-    const locationFields = root.querySelector('[data-registration-location]');
-    if (!locationFields || locationFields.dataset.initialized === 'true') return;
+const initializeLocationFields = (root = document) => {
+    const locations = root.matches?.('[data-pangasinan-location]')
+        ? [root]
+        : Array.from(root.querySelectorAll?.('[data-pangasinan-location]') || []);
 
-    const municipalitySelect = locationFields.querySelector('#municipality');
-    const barangaySelect = locationFields.querySelector('#barangay_selection');
-    const savedLocation = locationFields.querySelector('#barangay');
+    locations.forEach((locationFields) => {
+        if (locationFields.dataset.initialized === 'true') return;
 
-    const populateBarangays = (municipality, selectedBarangay = '') => {
-        const selectedMunicipality = Array.from(municipalitySelect.options)
-            .find((option) => option.value === municipality);
-        const barangays = selectedMunicipality?.dataset.barangays.split('|').filter(Boolean) || [];
-        const prompt = new Option(
-            municipality ? 'Choose a barangay' : 'Choose municipality first',
-            '',
-            true,
-            true,
-        );
-        prompt.disabled = true;
-        barangaySelect.replaceChildren(prompt);
-        barangaySelect.disabled = barangays.length === 0;
+        const municipalitySelect = locationFields.querySelector('[data-municipality-select]');
+        const barangaySelect = locationFields.querySelector('[data-barangay-select]');
+        if (!municipalitySelect || !barangaySelect) return;
 
-        barangays.forEach((barangay) => {
-            barangaySelect.add(new Option(barangay, barangay));
-        });
+        const storedBarangay = locationFields.dataset.storedLocation || '';
+        const storedLocation = storedBarangay.match(/^(.+),\s*(Bugallon|Lingayen)$/);
+        const savedMunicipality = locationFields.dataset.storedMunicipality
+            || storedLocation?.[2]
+            || municipalitySelect.value;
+        const savedBarangayName = storedLocation?.[1] || storedBarangay;
 
-        barangaySelect.value = barangays.includes(selectedBarangay) ? selectedBarangay : '';
-        savedLocation.value = barangaySelect.value ? `${barangaySelect.value}, ${municipality}` : '';
-    };
+        const populateBarangays = (municipality, selectedBarangay = '') => {
+            const selectedMunicipality = Array.from(municipalitySelect.options)
+                .find((option) => option.value === municipality);
+            const barangays = selectedMunicipality?.dataset.barangays.split('|').filter(Boolean) || [];
+            const prompt = new Option(
+                municipality ? 'Choose a barangay' : 'Choose municipality first',
+                '',
+                true,
+                true,
+            );
+            prompt.disabled = true;
+            barangaySelect.replaceChildren(prompt);
+            barangaySelect.disabled = barangays.length === 0;
+            barangays.forEach((barangay) => barangaySelect.add(new Option(barangay, barangay)));
+            barangaySelect.value = barangays.includes(selectedBarangay) ? selectedBarangay : '';
+        };
 
-    municipalitySelect.addEventListener('change', () => {
-        populateBarangays(municipalitySelect.value);
+        municipalitySelect.addEventListener('change', () => populateBarangays(municipalitySelect.value));
+        municipalitySelect.value = savedMunicipality;
+        populateBarangays(savedMunicipality, savedBarangayName);
+        locationFields.dataset.initialized = 'true';
     });
-
-    barangaySelect.addEventListener('change', () => {
-        savedLocation.value = barangaySelect.value
-            ? `${barangaySelect.value}, ${municipalitySelect.value}`
-            : '';
-    });
-
-    const previousLocation = savedLocation.value.match(/^(.+),\s*(Bugallon|Lingayen)$/);
-    const previousMunicipality = previousLocation && Array.from(municipalitySelect.options)
-        .find((option) => option.value === previousLocation[2]);
-    const previousBarangays = previousMunicipality?.dataset.barangays.split('|').filter(Boolean) || [];
-
-    if (previousLocation && previousBarangays.includes(previousLocation[1])) {
-        municipalitySelect.value = previousLocation[2];
-        populateBarangays(previousLocation[2], previousLocation[1]);
-    } else {
-        populateBarangays('');
-    }
-
-    locationFields.dataset.initialized = 'true';
 };
 
 document.addEventListener('click', (event) => {
@@ -199,7 +187,7 @@ if (workspaceTabs) {
 };
 
 initializeWorkspaceContent();
-initializeRegistrationLocation();
+initializeLocationFields();
 
 document.addEventListener('change', (event) => {
     const supportGroup = event.target.closest('[data-assessment-support]');
@@ -260,7 +248,7 @@ document.addEventListener('submit', (event) => {
 
 window.addEventListener('tuklas:content-refreshed', (event) => {
     initializeWorkspaceContent(event.detail?.main || document);
-    initializeRegistrationLocation(event.detail?.main || document);
+    initializeLocationFields(event.detail?.main || document);
 });
 
 let userSearchTimer;

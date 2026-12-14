@@ -1,5 +1,6 @@
 /* Tuklas application-wide presentation layer. Keep pages on the shared shell and tokens. */
 :root {
+    --tk-font: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --tk-canvas: #0d0c11;
     --tk-surface: #131218;
     --tk-card: #16151d;
@@ -31,10 +32,14 @@ html[data-theme='light'] {
 
 html { color-scheme: dark; background: var(--tk-canvas); }
 html[data-theme='light'] { color-scheme: light; }
-body.tk-body { min-width: 320px; background: var(--tk-canvas); color: var(--tk-text); line-height: 1.55; }
+body.tk-body { min-width: 320px; background: var(--tk-canvas); color: var(--tk-text); font-family: var(--tk-font); line-height: 1.55; }
 
 /* All signed-in screens, including older dashboard and operation templates. */
 body.tk-workspace {
+    --font: var(--tk-font);
+    --font-display: var(--tk-font);
+    --font-body: var(--tk-font);
+    --font-mono: var(--tk-font);
     --bg: var(--tk-canvas);
     --surface: var(--tk-surface);
     --surface-2: var(--tk-card);
@@ -53,7 +58,12 @@ body.tk-workspace {
     overflow-x: clip;
     background: var(--tk-canvas);
     color: var(--tk-text);
+    font-family: var(--tk-font);
 }
+
+.tk-workspace :where(button, input, select, textarea) { font-family: var(--tk-font); }
+.tk-workspace :where(p, label, small, li, td, th, legend, figcaption, summary) { color: var(--tk-secondary); }
+.tk-workspace :where(h1, h2, h3, h4, strong, b, label) { color: var(--tk-text); }
 
 .tk-workspace .tk-sidebar,
 .tk-workspace .tk-head { background: var(--tk-surface); border-color: var(--tk-line); }
@@ -151,6 +161,9 @@ html[data-theme='light'] .tk-workspace select { color-scheme: light; }
 
 /* Legacy role dashboard is now visually identical to the current workspace. */
 .tk-workspace .role-dashboard {
+    --font-display: var(--tk-font);
+    --font-body: var(--tk-font);
+    --font-mono: var(--tk-font);
     min-height: 0; padding: 0; color: var(--tk-text); background: transparent;
     --role-accent: var(--tk-violet); --role-accent-soft: var(--tk-violet-soft);
 }
@@ -175,7 +188,7 @@ html[data-theme='light'] .tk-workspace select { color-scheme: light; }
 .tk-workspace .min-h-screen:has(.role-dashboard) { background: var(--tk-canvas) !important; }
 
 /* Auth screens use the same tokens while preserving an intentional light theme option. */
-.auth-page { --auth-violet: var(--tk-violet); --auth-purple: var(--tk-violet); --auth-ink: var(--tk-text); --auth-muted: var(--tk-muted); color: var(--tk-text); background: var(--tk-canvas); }
+.auth-page { --auth-violet: var(--tk-violet); --auth-purple: var(--tk-violet); --auth-ink: var(--tk-text); --auth-muted: var(--tk-muted); color: var(--tk-text); background: var(--tk-canvas); font-family: var(--tk-font); }
 .auth-form-panel, .auth-legal-dialog, .auth-legal-dialog-header, .auth-legal-dialog-footer,
 .auth-legal-dialog-content.legal-document { color: var(--tk-text); border-color: var(--tk-line); background: var(--tk-surface); }
 .auth-form-wrap { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--tk-line); border-radius: 18px; background: var(--tk-card); box-shadow: 0 18px 50px rgb(0 0 0 / .18); }

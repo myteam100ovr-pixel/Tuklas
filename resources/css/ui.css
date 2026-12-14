@@ -303,7 +303,7 @@ textarea.input { resize: vertical; }
 .career-chat__status { min-height: 1em; margin: 0; color: var(--system-muted); font-size: .65rem; line-height: 1.4; }
 .career-chat__status[data-kind='error'] { color: #c34248; }
 .career-chat__privacy { grid-column: 1 / -1; margin: -.25rem 0 0; color: var(--system-muted); font-size: .6rem; line-height: 1.4; }
-.career-chat { font-family: 'DM Sans', var(--font); }
+.career-chat { font-family: var(--font); }
 .career-chat__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
 .career-chat__expand { display: grid; width: 2.2rem; height: 2.2rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--system-line); border-radius: .55rem; color: var(--system-text); background: var(--system-card); font-size: 1.2rem; }
 .career-chat__expand:hover { border-color: var(--role-accent); }
