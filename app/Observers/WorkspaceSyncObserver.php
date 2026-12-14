@@ -21,6 +21,7 @@ use App\Models\TrainingSession;
 use App\Models\User;
 use App\Models\YouthProfile;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class WorkspaceSyncObserver
@@ -68,14 +69,16 @@ class WorkspaceSyncObserver
             return;
         }
 
-        try {
-            WorkspaceChanged::dispatch($resource);
-        } catch (\Throwable $exception) {
-            Log::warning('Workspace update was saved but could not be broadcast live.', [
-                'resource' => $resource,
-                'model' => $model::class,
-                'exception' => $exception,
-            ]);
-        }
+        DB::afterCommit(function () use ($resource, $model): void {
+            try {
+                WorkspaceChanged::dispatch($resource);
+            } catch (\Throwable $exception) {
+                Log::warning('Workspace update was saved but could not be broadcast live.', [
+                    'resource' => $resource,
+                    'model' => $model::class,
+                    'exception' => $exception,
+                ]);
+            }
+        });
     }
 }

@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Events\UserNotificationsChanged;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class UserNotificationObserver
@@ -15,13 +16,17 @@ class UserNotificationObserver
             return;
         }
 
-        try {
-            UserNotificationsChanged::dispatch((int) $notification->notifiable_id);
-        } catch (\Throwable $exception) {
-            Log::warning('A notification was saved but its live update could not be broadcast.', [
-                'user_id' => $notification->notifiable_id,
-                'exception' => $exception,
-            ]);
-        }
+        $userId = (int) $notification->notifiable_id;
+
+        DB::afterCommit(function () use ($userId): void {
+            try {
+                UserNotificationsChanged::dispatch($userId);
+            } catch (\Throwable $exception) {
+                Log::warning('A notification was saved but its live update could not be broadcast.', [
+                    'user_id' => $userId,
+                    'exception' => $exception,
+                ]);
+            }
+        });
     }
 }
